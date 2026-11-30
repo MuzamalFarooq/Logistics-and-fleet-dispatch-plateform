@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function DashboardPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading workspace" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading workspace" />}>
       <DashboardContent searchParams={searchParams} />
     </Suspense>
   );
@@ -95,7 +95,7 @@ async function DashboardContent({ searchParams }) {
           <p>Your workspace is ready. Manage access for the people who keep things moving.</p>
         </div>
       </div>
-      <section className="setup-panel" aria-labelledby="setup-title">
+      <section className="surface-panel setup-panel" aria-labelledby="setup-title">
         <div>
           <h2 id="setup-title">Bring your team into the workspace</h2>
           <p>

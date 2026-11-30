@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function LoginPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading sign in" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading sign in" />}>
       <LoginPageContent searchParams={searchParams} />
     </Suspense>
   );
@@ -46,7 +46,7 @@ async function LoginPageContent({ searchParams }) {
           <span>Sign in securely with your password or Google account.</span>
         </div>
       </section>
-      <section className="auth-panel" aria-labelledby="signin-heading">
+      <section className="surface-panel auth-panel" aria-labelledby="signin-heading">
         <h2 id="signin-heading">Welcome back</h2>
         <p>Sign in to your Fleet Operations workspace.</p>
         <LoginForm callbackUrl={callbackUrl} notice={notice} />

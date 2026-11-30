@@ -102,3 +102,11 @@ single-use, expire after seven days, and are bound to the invited email address.
 Run `npm test` and `npm run lint` to check the focused access-control tests and
 application code. Do not commit `.env.local` or other environment-specific
 configuration.
+
+### Hallmark visual checks
+
+Run the app-wide CSS audit with `npm run hallmark:static`. For browser rendering,
+start `npm run dev` in one terminal and run `npm run hallmark:render` in another.
+The renderer uses the project-local `puppeteer-core` dependency and detects
+common Chrome or Chromium installations; set `CHROME_PATH` if your browser is
+installed elsewhere.

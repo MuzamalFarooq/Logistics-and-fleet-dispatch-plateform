@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function SignupPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading sign up" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading sign up" />}>
       <SignupPageContent searchParams={searchParams} />
     </Suspense>
   );
@@ -37,7 +37,7 @@ async function SignupPageContent({ searchParams }) {
           <span>Start with one account, then invite the people who keep things moving.</span>
         </div>
       </section>
-      <section className="auth-panel" aria-labelledby="create-account-heading">
+      <section className="surface-panel auth-panel" aria-labelledby="create-account-heading">
         <h2 id="create-account-heading">Create your account</h2>
         <p>Use your work email or continue with Google.</p>
         <SignupForm />

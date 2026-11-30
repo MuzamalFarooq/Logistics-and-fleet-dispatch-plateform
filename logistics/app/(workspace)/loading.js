@@ -1,3 +1,3 @@
 export default function WorkspaceLoading() {
-  return <div className="loading-surface" aria-label="Loading workspace" />;
+  return <div className="surface-panel loading-surface" aria-label="Loading workspace" />;
 }

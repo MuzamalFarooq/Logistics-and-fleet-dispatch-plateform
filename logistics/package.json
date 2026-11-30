@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test",
+    "hallmark:static": "node .agents/skills/hallmark/scripts/sloplint.mjs app/globals.css --scope page",
+    "hallmark:render": "node .agents/skills/hallmark/scripts/sloplint.mjs --scope page --url http://localhost:3000 --url http://localhost:3000/login --url http://localhost:3000/signup",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -19,6 +21,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",
+    "lucide-react": "1.84.0",
     "next": "16.4.6",
     "next-auth": "4.24.15",
     "react": "19.3.0",
@@ -31,6 +34,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prisma": "7.10.1",
+    "puppeteer-core": "25.19.0",
     "tailwindcss": "4.3.3"
   },
   "overrides": {

@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function TeamPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading team" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading team" />}>
       <TeamContent searchParams={searchParams} />
     </Suspense>
   );
@@ -81,7 +81,7 @@ async function TeamContent({ searchParams }) {
   if (!canAccessOrganization(membership, organizationId, "members:read")) {
     return (
       <main className="workspace-main">
-        <section className="workspace-panel notice-panel">
+        <section className="surface-panel workspace-panel notice-panel">
           <h1>Team access is not available</h1>
           <p>Your workspace role does not allow access to the member directory.</p>
           <Link className="button button-secondary" href="/dashboard">
@@ -129,7 +129,7 @@ async function TeamContent({ searchParams }) {
         </div>
       </div>
       {mayInvite ? (
-        <section className="workspace-panel" aria-labelledby="invite-title">
+        <section className="surface-panel workspace-panel" aria-labelledby="invite-title">
           <h2 id="invite-title">Invite a teammate</h2>
           <p className="field-hint">
             They’ll receive a secure link and join with the role you select.
@@ -139,7 +139,7 @@ async function TeamContent({ searchParams }) {
           </div>
         </section>
       ) : null}
-      <section className="workspace-panel" aria-labelledby="members-title">
+      <section className="surface-panel workspace-panel" aria-labelledby="members-title">
         <h2 id="members-title">Members</h2>
         {members.length === 0 ? (
           <p className="empty-state">No members are in this workspace yet.</p>
@@ -179,7 +179,7 @@ async function TeamContent({ searchParams }) {
           </div>
         )}
       </section>
-      <section className="workspace-panel" aria-labelledby="invitations-title">
+      <section className="surface-panel workspace-panel" aria-labelledby="invitations-title">
         <h2 id="invitations-title">Pending invitations</h2>
         {invitations.length === 0 ? (
           <p className="empty-state">

@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
           We’ll send a secure link to set or reset the password for your account.
         </p>
       </section>
-      <section className="auth-panel" aria-labelledby="forgot-password-heading">
+      <section className="surface-panel auth-panel" aria-labelledby="forgot-password-heading">
         <h2 id="forgot-password-heading">Reset your password</h2>
         <p>Enter the email address associated with your account.</p>
         <ForgotPasswordForm />

@@ -16,7 +16,21 @@ export const metadata = {
     default: "Fleet Operations",
     template: "%s · Fleet Operations",
   },
-  description: "A workspace for fleet teams and operations.",
+  description:
+    "Set up an organization workspace, manage team roles, and invite members. Fleet and dispatch modules are planned.",
+  openGraph: {
+    type: "website",
+    title: "Fleet Operations",
+    description:
+      "A workspace foundation for logistics teams, with member roles and invitations available today.",
+    siteName: "Fleet Operations",
+  },
+  twitter: {
+    card: "summary",
+    title: "Fleet Operations",
+    description:
+      "A workspace foundation for logistics teams, with member roles and invitations available today.",
+  },
 };
 
 export default function RootLayout({ children }) {

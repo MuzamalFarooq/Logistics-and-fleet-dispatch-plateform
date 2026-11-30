@@ -19,7 +19,7 @@ export const metadata = {
 
 export default function InvitationPage({ params }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading invitation" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading invitation" />}>
       <InvitationContent params={params} />
     </Suspense>
   );
@@ -70,7 +70,7 @@ async function InvitationContent({ params }) {
           the invited email address to continue.
         </p>
       </section>
-      <section className="auth-panel" aria-labelledby="invite-panel-title">
+      <section className="surface-panel auth-panel" aria-labelledby="invite-panel-title">
         <h2 id="invite-panel-title">Workspace invitation</h2>
         <p>
           Invitation for <strong>{invitation.email}</strong>

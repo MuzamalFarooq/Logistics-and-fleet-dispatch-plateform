@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function ResetPasswordPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading password reset" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading password reset" />}>
       <ResetPasswordContent searchParams={searchParams} />
     </Suspense>
   );
@@ -30,7 +30,7 @@ async function ResetPasswordContent({ searchParams }) {
         <h1 id="new-password-title">Choose a new password.</h1>
         <p>Use a unique password to keep your workspace secure.</p>
       </section>
-      <section className="auth-panel" aria-labelledby="new-password-heading">
+      <section className="surface-panel auth-panel" aria-labelledby="new-password-heading">
         <h2 id="new-password-heading">Set a new password</h2>
         <p>Your reset link can only be used once.</p>
         <ResetPasswordForm token={token} />

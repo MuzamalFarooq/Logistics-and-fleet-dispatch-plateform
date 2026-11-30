@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading setup" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading setup" />}>
       <OnboardingContent />
     </Suspense>
   );
@@ -45,7 +45,7 @@ async function OnboardingContent() {
           Give your organization a name. You can invite your team after setup.
         </p>
       </section>
-      <section className="auth-panel" aria-labelledby="workspace-form-title">
+      <section className="surface-panel auth-panel" aria-labelledby="workspace-form-title">
         <h2 id="workspace-form-title">Create an organization</h2>
         <p>You’ll be the owner and can manage member access.</p>
         <OrganizationForm />

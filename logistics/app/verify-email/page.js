@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function VerifyEmailPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="loading-surface" aria-label="Loading email verification" />}>
+    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading email verification" />}>
       <VerifyEmailContent searchParams={searchParams} />
     </Suspense>
   );
@@ -30,7 +30,7 @@ async function VerifyEmailContent({ searchParams }) {
         <h1 id="verify-email-title">One last step.</h1>
         <p>Verify your email address to activate your Fleet Operations account.</p>
       </section>
-      <section className="auth-panel" aria-labelledby="verify-email-heading">
+      <section className="surface-panel auth-panel" aria-labelledby="verify-email-heading">
         <h2 id="verify-email-heading">Verify your email</h2>
         <p>This confirmation link expires after 24 hours.</p>
         <VerifyEmailForm token={token} />
