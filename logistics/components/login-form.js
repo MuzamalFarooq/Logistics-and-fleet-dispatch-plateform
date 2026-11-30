@@ -1,39 +1,53 @@
 "use client";
 
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { loginSchema } from "@/lib/auth-validation.mjs";
 
-export function LoginForm({ callbackUrl }) {
+export function LoginForm({ callbackUrl, notice }) {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState({ kind: "idle", message: "" });
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [status, setStatus] = useState(
+    notice || { kind: "idle", message: "" },
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setStatus({ kind: "loading", message: "Sending your sign-in link…" });
+    const parsed = loginSchema.safeParse({ email, password });
+
+    if (!parsed.success) {
+      setStatus({
+        kind: "error",
+        message: parsed.error.issues[0]?.message || "Check your email and password.",
+      });
+      return;
+    }
+
+    setStatus({ kind: "loading", message: "Signing you in…" });
 
     try {
-      const result = await signIn("email", {
-        email: email.trim().toLowerCase(),
+      const result = await signIn("credentials", {
+        email: parsed.data.email,
+        password: parsed.data.password,
         callbackUrl,
         redirect: false,
       });
 
-      if (!result || result.error) {
+      if (!result?.ok || !result.url) {
         setStatus({
           kind: "error",
-          message: "The sign-in link could not be sent. Check your email and try again.",
+          message: "Invalid email or password. If this is an older account, reset your password first.",
         });
         return;
       }
 
-      setStatus({
-        kind: "success",
-        message: "If the address can receive email, a sign-in link is on its way.",
-      });
+      window.location.assign(result.url);
     } catch {
       setStatus({
         kind: "error",
-        message: "The sign-in link could not be sent. Check your connection and try again.",
+        message: "Sign-in could not be completed. Check your connection and try again.",
       });
     }
   }
@@ -43,7 +57,7 @@ export function LoginForm({ callbackUrl }) {
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="signin-email">Work email</label>
+        <label htmlFor="signin-email">Email address</label>
         <input
           autoComplete="email"
           disabled={isPending}
@@ -56,8 +70,38 @@ export function LoginForm({ callbackUrl }) {
           value={email}
         />
       </div>
+      <div className="field">
+        <div className="field-heading">
+          <label htmlFor="signin-password">Password</label>
+          <Link className="auth-inline-link" href="/forgot-password">
+            Forgot password?
+          </Link>
+        </div>
+        <div className="password-input-wrap">
+          <input
+            autoComplete="current-password"
+            disabled={isPending}
+            id="signin-password"
+            maxLength={72}
+            name="password"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            type={showPassword ? "text" : "password"}
+            value={password}
+          />
+          <button
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="password-toggle"
+            disabled={isPending}
+            onClick={() => setShowPassword((visible) => !visible)}
+            type="button"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+      </div>
       <button className="button button-wide" disabled={isPending} type="submit">
-        {isPending ? "Sending link…" : "Email me a sign-in link"}
+        {isPending ? "Signing in…" : "Sign in"}
       </button>
       <p
         className="form-message"

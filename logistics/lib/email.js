@@ -35,14 +35,25 @@ async function sendEmail({ to, subject, html, text }) {
   }
 }
 
-export async function sendSignInEmail({ email, url }) {
+export async function sendPasswordResetEmail({ email, url }) {
   const safeUrl = escapeHtml(url);
 
   await sendEmail({
     to: email,
-    subject: "Your secure sign-in link",
-    html: `<p>Use this link to sign in to Fleet Operations:</p><p><a href="${safeUrl}">Continue to your workspace</a></p><p>If you did not request this link, you can ignore this email.</p>`,
-    text: `Use this link to sign in to Fleet Operations:\n${url}\n\nIf you did not request this link, you can ignore this email.`,
+    subject: "Reset your Fleet Operations password",
+    html: `<p>Use this link to set or reset your Fleet Operations password:</p><p><a href="${safeUrl}">Set a new password</a></p><p>This link expires in one hour and can only be used once. If you did not request it, you can ignore this email.</p>`,
+    text: `Set or reset your Fleet Operations password:\n${url}\n\nThis link expires in one hour and can only be used once. If you did not request it, you can ignore this email.`,
+  });
+}
+
+export async function sendEmailVerificationEmail({ email, url }) {
+  const safeUrl = escapeHtml(url);
+
+  await sendEmail({
+    to: email,
+    subject: "Verify your Fleet Operations email",
+    html: `<p>Confirm this email address to finish creating your Fleet Operations account:</p><p><a href="${safeUrl}">Verify email address</a></p><p>This link expires in 24 hours. If you did not request an account, you can ignore this email.</p>`,
+    text: `Confirm this email address to finish creating your Fleet Operations account:\n${url}\n\nThis link expires in 24 hours. If you did not request an account, you can ignore this email.`,
   });
 }
 

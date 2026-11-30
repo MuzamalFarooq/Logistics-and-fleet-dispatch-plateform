@@ -37,17 +37,19 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Phase 1 foundation
 
-The application currently provides email magic-link authentication, organization
-onboarding, tenant-scoped member access, invitations, and a minimal responsive
-workspace shell. Operational dispatch, tracking, billing, and analytics modules
-are intentionally outside this phase.
+The application currently provides email/password and Google authentication,
+email verification, password setup and reset, organization onboarding,
+tenant-scoped member access, invitations, and a minimal responsive workspace
+shell. Operational dispatch, tracking, billing, and analytics modules are
+intentionally outside this phase.
 
 ### Configure the application
 
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local` and set `DATABASE_URL`,
-   `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`, and `AUTH_EMAIL_FROM`.
-   The sender domain must be verified with Resend.
+   `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`,
+   `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, and `AUTH_EMAIL_FROM`. The sender
+   domain must be verified with Resend.
 3. Make `DATABASE_URL` available in the shell for Prisma commands and database
    scripts. Prisma 7 reads it from `prisma.config.mjs` and does not load `.env`
    files. Generate the Prisma client and apply the checked-in migration:
@@ -59,10 +61,19 @@ are intentionally outside this phase.
 
 4. Start the development server with `npm run dev`.
 
-The first user signs in through email and creates an organization at
-`/onboarding`. Owners and admins can invite members from the Team page; invite
-links are single-use, expire after seven days, and are bound to the invited
-email address.
+In Google Cloud Console, create an OAuth 2.0 Web application client and add
+`http://localhost:3000/api/auth/callback/google` as an authorized redirect URI
+for local development. Add the equivalent HTTPS callback URL for each deployed
+origin. Set the resulting client ID and secret in the corresponding environment
+variables. New email/password accounts must verify their email before signing
+in; existing users without a password can use `/forgot-password` to set one.
+Authentication throttling stores hashed client identifiers in PostgreSQL.
+Configure the trusted reverse proxy to overwrite `X-Real-IP` (or provide a
+trusted `X-Forwarded-For`) so rate limits use the actual client address.
+
+After signing in, a user without a workspace creates one at `/onboarding`.
+Owners and admins can invite members from the Team page; invite links are
+single-use, expire after seven days, and are bound to the invited email address.
 
 ### Administrative and development commands
 

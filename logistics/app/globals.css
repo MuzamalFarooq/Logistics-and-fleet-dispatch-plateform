@@ -305,6 +305,107 @@ select {
   color: var(--color-success);
 }
 
+.field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.auth-inline-link {
+  color: var(--color-accent);
+  font-size: 0.88em;
+  font-weight: 580;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.auth-inline-link:hover {
+  color: var(--color-accent-hover);
+}
+
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  padding-right: 4.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  min-width: 3rem;
+  min-height: 2rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 580;
+}
+
+.password-toggle:hover {
+  color: var(--color-ink);
+}
+
+.password-toggle:disabled {
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-block: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--color-border);
+  content: "";
+}
+
+.google-button {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.google-button:hover,
+.google-button:active {
+  border-color: var(--color-muted);
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+}
+
+.google-mark {
+  color: #4285f4;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.auth-success-panel {
+  padding: 1rem;
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-control);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.auth-success-panel p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
 .auth-footnote {
   margin: 1.4rem 0 0;
   padding-top: 1.2rem;

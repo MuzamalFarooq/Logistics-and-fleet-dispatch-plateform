@@ -1,22 +1,12 @@
 import { LoginForm } from "@/components/login-form";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { getSafeCallbackUrl } from "@/lib/auth-redirects.mjs";
 import Link from "next/link";
 import { Suspense } from "react";
 
 export const metadata = {
   title: "Sign in",
 };
-
-function getCallbackUrl(value) {
-  if (typeof value !== "string") {
-    return "/dashboard";
-  }
-
-  if (/^\/invite\/[A-Za-z0-9_-]{43}$/.test(value)) {
-    return value;
-  }
-
-  return "/dashboard";
-}
 
 export default function LoginPage({ searchParams }) {
   return (
@@ -28,7 +18,14 @@ export default function LoginPage({ searchParams }) {
 
 async function LoginPageContent({ searchParams }) {
   const query = await searchParams;
-  const callbackUrl = getCallbackUrl(query?.callbackUrl);
+  const callbackUrl = getSafeCallbackUrl(query?.callbackUrl);
+  const notice = query?.verified === "1"
+    ? { kind: "success", message: "Your email is verified. Sign in to continue." }
+    : query?.reset === "1"
+      ? { kind: "success", message: "Your password was updated. Sign in with your new password." }
+      : query?.error
+        ? { kind: "error", message: "Sign-in could not be completed. Check your details and try again." }
+        : undefined;
 
   return (
     <main className="auth-page">
@@ -46,16 +43,17 @@ async function LoginPageContent({ searchParams }) {
         </p>
         <div className="auth-aside-note">
           <strong>Simple access.</strong>
-          <span>Sign in with a one-time link sent to your email.</span>
+          <span>Sign in securely with your password or Google account.</span>
         </div>
       </section>
       <section className="auth-panel" aria-labelledby="signin-heading">
-        <h2 id="signin-heading">Sign in or create a workspace</h2>
-        <p>Enter your work email to continue.</p>
-        <LoginForm callbackUrl={callbackUrl} />
+        <h2 id="signin-heading">Welcome back</h2>
+        <p>Sign in to your Fleet Operations workspace.</p>
+        <LoginForm callbackUrl={callbackUrl} notice={notice} />
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton callbackUrl={callbackUrl} />
         <p className="auth-footnote">
-          New here? After verifying your email, you can create a workspace and
-          invite your team.
+          New to Fleet Operations? <Link className="auth-inline-link" href="/signup">Create an account</Link>
         </p>
       </section>
     </main>
