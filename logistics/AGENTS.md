@@ -18,6 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Read the relevant project skill before starting work:
 
+- For architecture, backend/API engineering, data modeling, refactoring, debugging, or engineering code review, read [Senior Software Engineer](.agents/skills/senior-software-engineer/SKILL.md).
 - For Next.js development, read [nextjs-production](.agents/skills/nextjs-production/SKILL.md). Follow this project's existing Next.js-generated instructions above and consult the installed Next.js documentation for the exact version before using version-sensitive APIs.
 - For UI creation, UI changes, or redesign, read both [Hallmark](.agents/skills/hallmark/SKILL.md) and [Senior UI/UX Designer](.agents/skills/senior-uiux-designer/SKILL.md). Hallmark is the primary visual design quality standard; the designer skill guides user needs, information architecture, interaction, accessibility, and consistency. Preserve the existing design system and limit changes to the requested scope.
 - For security-related changes or security reviews, read [Cloudflare Security Audit](.agents/skills/security-audit/SKILL.md) and its [project integration guidance](.agents/skills/security-audit/PROJECT-INTEGRATION.md). Use Cloudflare-specific checks only when project evidence shows Cloudflare is used.
