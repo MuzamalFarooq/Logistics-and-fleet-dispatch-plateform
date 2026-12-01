@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { PasswordInput } from "@/components/ui/Input";
 import { resetPasswordFormSchema } from "@/lib/auth-validation.mjs";
 
 export function ResetPasswordForm({ token }) {
   const [values, setValues] = useState({ password: "", confirmPassword: "" });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
   const [status, setStatus] = useState(
     token
       ? { kind: "idle", message: "" }
@@ -80,79 +81,52 @@ export function ResetPasswordForm({ token }) {
   if (status.kind === "success") {
     return (
       <div className="form-stack">
-        <p className="form-message" data-kind="success" role="status">
-          {status.message}
-        </p>
-        <Link className="button button-wide" href="/login">Continue to sign in</Link>
+        <FormMessage kind="success" message={status.message} />
+        <Button href="/login" wide>
+          Continue to sign in
+        </Button>
       </div>
     );
   }
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor="new-password">New password</label>
-        <div className="password-input-wrap">
-          <input
-            autoComplete="new-password"
-            disabled={isPending || !token}
-            id="new-password"
-            maxLength={72}
-            minLength={12}
-            name="password"
-            onChange={updateField}
-            required
-            type={showPassword ? "text" : "password"}
-            value={values.password}
-          />
-          <button
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            className="password-toggle"
-            disabled={isPending || !token}
-            onClick={() => setShowPassword((visible) => !visible)}
-            type="button"
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-        <span className="field-hint">Use at least 12 characters.</span>
-      </div>
-      <div className="field">
-        <label htmlFor="confirm-new-password">Confirm new password</label>
-        <div className="password-input-wrap">
-          <input
-            autoComplete="new-password"
-            disabled={isPending || !token}
-            id="confirm-new-password"
-            maxLength={72}
-            name="confirmPassword"
-            onChange={updateField}
-            required
-            type={showConfirmation ? "text" : "password"}
-            value={values.confirmPassword}
-          />
-          <button
-            aria-label={showConfirmation ? "Hide password confirmation" : "Show password confirmation"}
-            className="password-toggle"
-            disabled={isPending || !token}
-            onClick={() => setShowConfirmation((visible) => !visible)}
-            type="button"
-          >
-            {showConfirmation ? "Hide" : "Show"}
-          </button>
-        </div>
-      </div>
-      <button className="button button-wide" disabled={isPending || !token} type="submit">
-        {isPending ? "Updating password…" : "Set new password"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={status.kind === "idle" || status.kind === "loading" ? "" : status.kind}
-        role="status"
-        aria-live="polite"
+      <PasswordInput
+        autoComplete="new-password"
+        disabled={isPending || !token}
+        hint="Use at least 12 characters."
+        id="new-password"
+        label="New password"
+        maxLength={72}
+        minLength={12}
+        name="password"
+        onChange={updateField}
+        required
+        value={values.password}
+      />
+      <PasswordInput
+        autoComplete="new-password"
+        disabled={isPending || !token}
+        hideLabel="Hide password confirmation"
+        id="confirm-new-password"
+        label="Confirm new password"
+        maxLength={72}
+        name="confirmPassword"
+        onChange={updateField}
+        required
+        showLabel="Show password confirmation"
+        value={values.confirmPassword}
+      />
+      <Button
+        disabled={!token}
+        loading={isPending}
+        loadingText="Updating password…"
+        type="submit"
+        wide
       >
-        {status.message}
-      </p>
+        Set new password
+      </Button>
+      <FormMessage kind={status.kind} message={status.message} />
       <p className="auth-footnote">
         Need a fresh link? <Link className="auth-inline-link" href="/forgot-password">Request another reset</Link>
       </p>

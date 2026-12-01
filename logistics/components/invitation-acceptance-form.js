@@ -3,6 +3,8 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { acceptInvitationAction } from "@/app/actions/invitations";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
 
 const initialState = {};
 
@@ -24,17 +26,13 @@ export function InvitationAcceptanceForm({ token }) {
   return (
     <form action={formAction} className="form-stack">
       <input name="token" type="hidden" value={token} />
-      <button className="button" disabled={isPending} type="submit">
-        {isPending ? "Joining workspace…" : "Accept invitation"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={state.error ? "error" : ""}
-        role="status"
-        aria-live="polite"
-      >
-        {state.error || ""}
-      </p>
+      <Button loading={isPending} loadingText="Joining workspace…" type="submit">
+        Accept invitation
+      </Button>
+      <FormMessage
+        kind={state.error ? "error" : "idle"}
+        message={state.error || ""}
+      />
     </form>
   );
 }

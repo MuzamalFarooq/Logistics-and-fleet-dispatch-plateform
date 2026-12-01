@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { InvitationAcceptanceForm } from "@/components/invitation-acceptance-form";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { Button } from "@/components/shared/Button";
+import { LoadingSurface } from "@/components/shared/LoadingSurface";
 import { SwitchAccountButton } from "@/components/switch-account-button";
 import { authOptions } from "@/lib/auth";
 import {
@@ -19,7 +21,7 @@ export const metadata = {
 
 export default function InvitationPage({ params }) {
   return (
-    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading invitation" />}>
+    <Suspense fallback={<LoadingSurface label="Loading invitation" />}>
       <InvitationContent params={params} />
     </Suspense>
   );
@@ -56,51 +58,46 @@ async function InvitationContent({ params }) {
   const invitePath = `/invite/${token}`;
 
   return (
-    <main className="auth-page">
-      <section className="auth-copy" aria-labelledby="invite-title">
-        <Link className="brand" href="/dashboard">
-          <span className="brand-mark" aria-hidden="true">
-            F
-          </span>
-          <span>Fleet operations</span>
-        </Link>
-        <h1 id="invite-title">Join {invitation.organization.name}.</h1>
-        <p>
-          You’ve been invited as a {invitation.role.toLowerCase()}. Sign in with
-          the invited email address to continue.
-        </p>
-      </section>
-      <section className="surface-panel auth-panel" aria-labelledby="invite-panel-title">
-        <h2 id="invite-panel-title">Workspace invitation</h2>
-        <p>
-          Invitation for <strong>{invitation.email}</strong>
-        </p>
-        {session?.user?.id &&
-        normalizeEmail(session.user.email || "") === invitation.email ? (
-          <InvitationAcceptanceForm token={token} />
-        ) : session?.user?.id ? (
-          <div className="form-stack">
-            <p className="empty-state">
-              You’re signed in with a different email address.
-            </p>
-            <SwitchAccountButton callbackUrl={invitePath} />
-          </div>
-        ) : (
-          <Link
-            className="button button-wide"
-            href={`/login?callbackUrl=${encodeURIComponent(invitePath)}`}
-          >
-            Sign in to accept
-          </Link>
-        )}
-        <p className="auth-footnote">
+    <AuthLayout
+      brandHref="/dashboard"
+      description={`You’ve been invited as a ${invitation.role.toLowerCase()}. Sign in with the invited email address to continue.`}
+      footnote={
+        <>
           This invitation expires{" "}
           {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
             invitation.expiresAt,
           )}
           .
-        </p>
-      </section>
-    </main>
+        </>
+      }
+      panelDescription={
+        <>
+          Invitation for <strong>{invitation.email}</strong>
+        </>
+      }
+      panelTitle="Workspace invitation"
+      panelTitleId="invite-panel-title"
+      title={`Join ${invitation.organization.name}.`}
+      titleId="invite-title"
+    >
+      {session?.user?.id &&
+      normalizeEmail(session.user.email || "") === invitation.email ? (
+        <InvitationAcceptanceForm token={token} />
+      ) : session?.user?.id ? (
+        <div className="form-stack">
+          <p className="empty-state">
+            You’re signed in with a different email address.
+          </p>
+          <SwitchAccountButton callbackUrl={invitePath} />
+        </div>
+      ) : (
+        <Button
+          href={`/login?callbackUrl=${encodeURIComponent(invitePath)}`}
+          wide
+        >
+          Sign in to accept
+        </Button>
+      )}
+    </AuthLayout>
   );
 }

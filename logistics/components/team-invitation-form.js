@@ -3,8 +3,19 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createInvitationAction } from "@/app/actions/invitations";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 
 const initialState = {};
+
+const roleOptions = [
+  { value: "ADMIN", label: "Admin" },
+  { value: "DISPATCHER", label: "Dispatcher" },
+  { value: "DRIVER", label: "Driver" },
+  { value: "VIEWER", label: "Viewer" },
+];
 
 export function TeamInvitationForm({ organizationId }) {
   const [state, formAction, isPending] = useActionState(
@@ -22,41 +33,32 @@ export function TeamInvitationForm({ organizationId }) {
   return (
     <form action={formAction} className="form-stack">
       <input name="organizationId" type="hidden" value={organizationId} />
-      <div className="field">
-        <label htmlFor="invite-email">Email address</label>
-        <input
-          autoComplete="email"
-          disabled={isPending}
-          id="invite-email"
-          maxLength={320}
-          name="email"
-          required
-          type="email"
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="invite-role">Workspace role</label>
-        <select disabled={isPending} id="invite-role" name="role" defaultValue="VIEWER">
-          <option value="ADMIN">Admin</option>
-          <option value="DISPATCHER">Dispatcher</option>
-          <option value="DRIVER">Driver</option>
-          <option value="VIEWER">Viewer</option>
-        </select>
-        <span className="field-hint">
-          Owners and admins can invite members and manage access.
-        </span>
-      </div>
-      <button className="button" disabled={isPending} type="submit">
-        {isPending ? "Sending invitation…" : "Send invitation"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={state.error ? "error" : state.success ? "success" : ""}
-        role="status"
-        aria-live="polite"
-      >
-        {state.error || state.success || ""}
-      </p>
+      <Input
+        autoComplete="email"
+        disabled={isPending}
+        id="invite-email"
+        label="Email address"
+        maxLength={320}
+        name="email"
+        required
+        type="email"
+      />
+      <Select
+        defaultValue="VIEWER"
+        disabled={isPending}
+        hint="Owners and admins can invite members and manage access."
+        id="invite-role"
+        label="Workspace role"
+        name="role"
+        options={roleOptions}
+      />
+      <Button loading={isPending} loadingText="Sending invitation…" type="submit">
+        Send invitation
+      </Button>
+      <FormMessage
+        kind={state.error ? "error" : state.success ? "success" : "idle"}
+        message={state.error || state.success || ""}
+      />
     </form>
   );
 }

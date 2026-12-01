@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { Input } from "@/components/ui/Input";
 import { forgotPasswordSchema } from "@/lib/auth-validation.mjs";
 
 export function ForgotPasswordForm() {
@@ -64,30 +67,26 @@ export function ForgotPasswordForm() {
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor="reset-email">Email address</label>
-        <input
-          autoComplete="email"
-          disabled={isPending}
-          id="reset-email"
-          maxLength={320}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          type="email"
-          value={email}
-        />
-      </div>
-      <button className="button button-wide" disabled={isPending} type="submit">
-        {isPending ? "Sending request…" : "Send password reset link"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={status.kind === "idle" || status.kind === "loading" ? "" : status.kind}
-        role="status"
-        aria-live="polite"
+      <Input
+        autoComplete="email"
+        disabled={isPending}
+        id="reset-email"
+        label="Email address"
+        maxLength={320}
+        onChange={(event) => setEmail(event.target.value)}
+        required
+        type="email"
+        value={email}
+      />
+      <Button
+        loading={isPending}
+        loadingText="Sending request…"
+        type="submit"
+        wide
       >
-        {status.message}
-      </p>
+        Send password reset link
+      </Button>
+      <FormMessage kind={status.kind} message={status.message} />
       <p className="auth-footnote">
         Remember your password? <Link className="auth-inline-link" href="/login">Back to sign in</Link>
       </p>

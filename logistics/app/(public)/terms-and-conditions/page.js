@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LegalPageShell } from "@/components/legal-page-shell";
+import { LegalDocument } from "@/components/legal/LegalDocument";
 
 export const metadata = {
   title: "Terms & Conditions · CargoNex",
@@ -106,8 +106,7 @@ function Placeholder({ children }) {
 
 export default function TermsAndConditionsPage() {
   return (
-    <LegalPageShell
-      activeRoute="/terms-and-conditions"
+    <LegalDocument
       title="Terms & Conditions"
       description="These Terms & Conditions govern your access to and use of the CargoNex platform, including account authentication, organization workspaces, team invitations, and future operational modules."
       lastUpdated="December 2, 2026"
@@ -764,6 +763,6 @@ export default function TermsAndConditionsPage() {
           </div>
         </dl>
       </section>
-    </LegalPageShell>
+    </LegalDocument>
   );
 }

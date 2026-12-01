@@ -849,11 +849,13 @@ select {
 
 .landing-navigation__links a:hover,
 .landing-navigation__links a[aria-current="location"],
+.landing-navigation__links a[aria-current="page"],
 .landing-navigation__login:hover {
   color: var(--color-ink);
 }
 
-.landing-navigation__links a[aria-current="location"] {
+.landing-navigation__links a[aria-current="location"],
+.landing-navigation__links a[aria-current="page"] {
   font-weight: 640;
 }
 
@@ -2285,62 +2287,6 @@ select {
   line-height: 1.55;
 }
 
-.legal-page {
-  --landing-gutter: clamp(1rem, 3.2vw, 2.5rem);
-  --landing-content: 78rem;
-  min-height: 100svh;
-  color: var(--color-ink);
-}
-
-.legal-header-nav {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.65rem 1.5rem;
-}
-
-.legal-header-nav__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.legal-header-nav__links a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  font-weight: 540;
-  white-space: nowrap;
-  transition: color var(--dur-short) ease;
-}
-
-.legal-header-nav__links a:hover,
-.legal-header-nav__links a[aria-current="page"] {
-  color: var(--color-ink);
-}
-
-.legal-header-nav__links a[aria-current="page"] {
-  font-weight: 650;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
-}
-
-.legal-header-nav__actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
 .legal-hero {
   padding-block: clamp(2.4rem, 5vw, 4rem) clamp(2rem, 4vw, 3.2rem);
   border-bottom: 1px solid var(--color-border);
@@ -2811,17 +2757,6 @@ select {
 }
 
 @media (max-width: 38rem) {
-  .legal-header-nav {
-    justify-content: flex-start;
-    gap: 0.45rem 0.9rem;
-  }
-
-  .legal-header-nav__actions {
-    width: 100%;
-    justify-content: space-between;
-    padding-bottom: 0.5rem;
-  }
-
   .legal-meta-grid,
   .legal-contact-list div {
     grid-template-columns: minmax(0, 1fr);

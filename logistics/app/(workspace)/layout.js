@@ -1,5 +1,5 @@
-import { WorkspaceFrame } from "@/components/workspace-frame";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
 export default function WorkspaceLayout({ children }) {
-  return <WorkspaceFrame>{children}</WorkspaceFrame>;
+  return <DashboardLayout>{children}</DashboardLayout>;
 }

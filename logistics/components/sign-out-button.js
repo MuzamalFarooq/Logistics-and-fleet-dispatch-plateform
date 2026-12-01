@@ -1,15 +1,15 @@
 "use client";
 
 import { signOut } from "next-auth/react";
+import { Button } from "@/components/shared/Button";
 
 export function SignOutButton() {
   return (
-    <button
-      className="sign-out-button"
-      type="button"
+    <Button
       onClick={() => signOut({ callbackUrl: "/login" })}
+      variant="sign-out"
     >
       Sign out
-    </button>
+    </Button>
   );
 }

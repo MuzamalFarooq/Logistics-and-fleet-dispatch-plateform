@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { Input, PasswordInput } from "@/components/ui/Input";
 import { registrationFormSchema } from "@/lib/auth-validation.mjs";
 
 export function SignupForm() {
@@ -11,8 +14,6 @@ export function SignupForm() {
     password: "",
     confirmPassword: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
   const [status, setStatus] = useState({ kind: "idle", message: "" });
   const [isPending, setIsPending] = useState(false);
 
@@ -91,97 +92,65 @@ export function SignupForm() {
         </div>
       ) : (
         <>
-          <div className="field">
-            <label htmlFor="signup-name">Full name</label>
-            <input
-              autoComplete="name"
-              disabled={isPending}
-              id="signup-name"
-              maxLength={120}
-              minLength={2}
-              name="name"
-              onChange={updateField}
-              required
-              value={values.name}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="signup-email">Email address</label>
-            <input
-              autoComplete="email"
-              disabled={isPending}
-              id="signup-email"
-              maxLength={320}
-              name="email"
-              onChange={updateField}
-              required
-              type="email"
-              value={values.email}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="signup-password">Password</label>
-            <div className="password-input-wrap">
-              <input
-                autoComplete="new-password"
-                disabled={isPending}
-                id="signup-password"
-                maxLength={72}
-                minLength={12}
-                name="password"
-                onChange={updateField}
-                required
-                type={showPassword ? "text" : "password"}
-                value={values.password}
-              />
-              <button
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="password-toggle"
-                disabled={isPending}
-                onClick={() => setShowPassword((visible) => !visible)}
-                type="button"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-            <span className="field-hint">Use at least 12 characters.</span>
-          </div>
-          <div className="field">
-            <label htmlFor="signup-confirm-password">Confirm password</label>
-            <div className="password-input-wrap">
-              <input
-                autoComplete="new-password"
-                disabled={isPending}
-                id="signup-confirm-password"
-                maxLength={72}
-                name="confirmPassword"
-                onChange={updateField}
-                required
-                type={showConfirmation ? "text" : "password"}
-                value={values.confirmPassword}
-              />
-              <button
-                aria-label={showConfirmation ? "Hide password confirmation" : "Show password confirmation"}
-                className="password-toggle"
-                disabled={isPending}
-                onClick={() => setShowConfirmation((visible) => !visible)}
-                type="button"
-              >
-                {showConfirmation ? "Hide" : "Show"}
-              </button>
-            </div>
-          </div>
-          <button className="button button-wide" disabled={isPending} type="submit">
-            {isPending ? "Creating account…" : "Create account"}
-          </button>
-          <p
-            className="form-message"
-            data-kind={status.kind === "idle" || status.kind === "loading" ? "" : status.kind}
-            role="status"
-            aria-live="polite"
+          <Input
+            autoComplete="name"
+            disabled={isPending}
+            id="signup-name"
+            label="Full name"
+            maxLength={120}
+            minLength={2}
+            name="name"
+            onChange={updateField}
+            required
+            value={values.name}
+          />
+          <Input
+            autoComplete="email"
+            disabled={isPending}
+            id="signup-email"
+            label="Email address"
+            maxLength={320}
+            name="email"
+            onChange={updateField}
+            required
+            type="email"
+            value={values.email}
+          />
+          <PasswordInput
+            autoComplete="new-password"
+            disabled={isPending}
+            hint="Use at least 12 characters."
+            id="signup-password"
+            label="Password"
+            maxLength={72}
+            minLength={12}
+            name="password"
+            onChange={updateField}
+            required
+            value={values.password}
+          />
+          <PasswordInput
+            autoComplete="new-password"
+            disabled={isPending}
+            hideLabel="Hide password confirmation"
+            id="signup-confirm-password"
+            label="Confirm password"
+            maxLength={72}
+            name="confirmPassword"
+            onChange={updateField}
+            required
+            showLabel="Show password confirmation"
+            value={values.confirmPassword}
+          />
+          <Button
+            loading={isPending}
+            loadingText="Creating account…"
+            type="submit"
+            wide
           >
-            {status.message}
-          </p>
+            Create account
+          </Button>
+          <FormMessage kind={status.kind} message={status.message} />
         </>
       )}
       <p className="auth-footnote">

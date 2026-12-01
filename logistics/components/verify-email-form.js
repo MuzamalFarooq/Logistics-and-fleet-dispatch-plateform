@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
 
 export function VerifyEmailForm({ token }) {
   const [isPending, setIsPending] = useState(false);
@@ -57,27 +59,26 @@ export function VerifyEmailForm({ token }) {
   if (status.kind === "success") {
     return (
       <div className="form-stack">
-        <p className="form-message" data-kind="success" role="status">
-          {status.message}
-        </p>
-        <Link className="button button-wide" href="/login">Continue to sign in</Link>
+        <FormMessage kind="success" message={status.message} />
+        <Button href="/login" wide>
+          Continue to sign in
+        </Button>
       </div>
     );
   }
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <button className="button button-wide" disabled={isPending || !token} type="submit">
-        {isPending ? "Verifying email…" : "Verify email address"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={status.kind === "idle" || status.kind === "loading" ? "" : status.kind}
-        role="status"
-        aria-live="polite"
+      <Button
+        disabled={!token}
+        loading={isPending}
+        loadingText="Verifying email…"
+        type="submit"
+        wide
       >
-        {status.message}
-      </p>
+        Verify email address
+      </Button>
+      <FormMessage kind={status.kind} message={status.message} />
       <p className="auth-footnote">
         Already verified? <Link className="auth-inline-link" href="/login">Sign in</Link>
       </p>

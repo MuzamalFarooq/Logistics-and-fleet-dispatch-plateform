@@ -3,6 +3,9 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createOrganizationAction } from "@/app/actions/organizations";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { Input } from "@/components/ui/Input";
 
 const initialState = {};
 
@@ -23,29 +26,28 @@ export function OrganizationForm() {
 
   return (
     <form action={formAction} className="form-stack">
-      <div className="field">
-        <label htmlFor="organization-name">Organization name</label>
-        <input
-          autoComplete="organization"
-          disabled={isPending}
-          id="organization-name"
-          maxLength={120}
-          minLength={2}
-          name="name"
-          required
-        />
-      </div>
-      <button className="button button-wide" disabled={isPending} type="submit">
-        {isPending ? "Creating workspace…" : "Create workspace"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={state.error ? "error" : "success"}
-        role="status"
-        aria-live="polite"
+      <Input
+        autoComplete="organization"
+        disabled={isPending}
+        id="organization-name"
+        label="Organization name"
+        maxLength={120}
+        minLength={2}
+        name="name"
+        required
+      />
+      <Button
+        loading={isPending}
+        loadingText="Creating workspace…"
+        type="submit"
+        wide
       >
-        {state.error || ""}
-      </p>
+        Create workspace
+      </Button>
+      <FormMessage
+        kind={state.error ? "error" : "success"}
+        message={state.error || ""}
+      />
     </form>
   );
 }

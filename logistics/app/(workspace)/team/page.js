@@ -1,8 +1,14 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
+import { Button } from "@/components/shared/Button";
+import { Container } from "@/components/shared/Container";
+import { LoadingSurface } from "@/components/shared/LoadingSurface";
+import { SectionHeading } from "@/components/shared/SectionHeading";
 import { TeamInvitationForm } from "@/components/team-invitation-form";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { WorkspacePicker } from "@/components/workspace/WorkspacePicker";
 import { authOptions } from "@/lib/auth";
 import { canAccessOrganization } from "@/lib/permissions.mjs";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +20,7 @@ export const metadata = {
 
 export default function TeamPage({ searchParams }) {
   return (
-    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading team" />}>
+    <Suspense fallback={<LoadingSurface label="Loading team" />}>
       <TeamContent searchParams={searchParams} />
     </Suspense>
   );
@@ -46,29 +52,11 @@ async function TeamContent({ searchParams }) {
 
   if (!organizationId) {
     return (
-      <main className="workspace-main">
-        <div className="page-heading">
-          <div>
-            <h1>Choose a workspace</h1>
-            <p>Select the organization whose team you want to manage.</p>
-          </div>
-        </div>
-        <div className="workspace-picker">
-          {memberships.map((membership) => (
-            <Link
-              className="workspace-choice"
-              href={`/team?organizationId=${encodeURIComponent(membership.organizationId)}`}
-              key={membership.organizationId}
-            >
-              <span>
-                <strong>{membership.organization.name}</strong>
-                <small>Your role: {membership.role.toLowerCase()}</small>
-              </span>
-              <span aria-hidden="true">Open</span>
-            </Link>
-          ))}
-        </div>
-      </main>
+      <WorkspacePicker
+        basePath="/team"
+        description="Select the organization whose team you want to manage."
+        memberships={memberships}
+      />
     );
   }
 
@@ -80,15 +68,15 @@ async function TeamContent({ searchParams }) {
 
   if (!canAccessOrganization(membership, organizationId, "members:read")) {
     return (
-      <main className="workspace-main">
-        <section className="surface-panel workspace-panel notice-panel">
+      <Container as="main" variant="workspace">
+        <Card as="section" className="workspace-panel notice-panel">
           <h1>Team access is not available</h1>
           <p>Your workspace role does not allow access to the member directory.</p>
-          <Link className="button button-secondary" href="/dashboard">
+          <Button href="/dashboard" variant="secondary">
             Return to overview
-          </Link>
-        </section>
-      </main>
+          </Button>
+        </Card>
+      </Container>
     );
   }
 
@@ -121,26 +109,33 @@ async function TeamContent({ searchParams }) {
   );
 
   return (
-    <main className="workspace-main">
-      <div className="page-heading">
-        <div>
-          <h1>Team</h1>
-          <p>Manage members and invitations for {membership.organization.name}.</p>
-        </div>
-      </div>
+    <Container as="main" variant="workspace">
+      <SectionHeading
+        description={`Manage members and invitations for ${membership.organization.name}.`}
+        title="Team"
+        variant="page"
+      />
       {mayInvite ? (
-        <section className="surface-panel workspace-panel" aria-labelledby="invite-title">
-          <h2 id="invite-title">Invite a teammate</h2>
+        <Card
+          as="section"
+          className="workspace-panel"
+          title="Invite a teammate"
+          titleId="invite-title"
+        >
           <p className="field-hint">
             They’ll receive a secure link and join with the role you select.
           </p>
           <div className="team-invite-form">
             <TeamInvitationForm organizationId={organizationId} />
           </div>
-        </section>
+        </Card>
       ) : null}
-      <section className="surface-panel workspace-panel" aria-labelledby="members-title">
-        <h2 id="members-title">Members</h2>
+      <Card
+        as="section"
+        className="workspace-panel"
+        title="Members"
+        titleId="members-title"
+      >
         {members.length === 0 ? (
           <p className="empty-state">No members are in this workspace yet.</p>
         ) : (
@@ -165,7 +160,7 @@ async function TeamContent({ searchParams }) {
                       ) : null}
                     </td>
                     <td>
-                      <span className="role-tag">{member.role.toLowerCase()}</span>
+                      <Badge variant="role">{member.role.toLowerCase()}</Badge>
                     </td>
                     <td>
                       {new Intl.DateTimeFormat("en", {
@@ -178,9 +173,13 @@ async function TeamContent({ searchParams }) {
             </table>
           </div>
         )}
-      </section>
-      <section className="surface-panel workspace-panel" aria-labelledby="invitations-title">
-        <h2 id="invitations-title">Pending invitations</h2>
+      </Card>
+      <Card
+        as="section"
+        className="workspace-panel"
+        title="Pending invitations"
+        titleId="invitations-title"
+      >
         {invitations.length === 0 ? (
           <p className="empty-state">
             No active invitations. Invitations expire seven days after they are sent.
@@ -201,7 +200,7 @@ async function TeamContent({ searchParams }) {
                   <tr key={invitation.id}>
                     <td>{invitation.email}</td>
                     <td>
-                      <span className="role-tag">{invitation.role.toLowerCase()}</span>
+                      <Badge variant="role">{invitation.role.toLowerCase()}</Badge>
                     </td>
                     <td>
                       {new Intl.DateTimeFormat("en", {
@@ -209,9 +208,9 @@ async function TeamContent({ searchParams }) {
                       }).format(invitation.expiresAt)}
                     </td>
                     <td>
-                      <span className="status-tag" data-status="sent">
+                      <Badge status="sent" variant="status">
                         Sent
-                      </span>
+                      </Badge>
                     </td>
                   </tr>
                 ))}
@@ -219,7 +218,7 @@ async function TeamContent({ searchParams }) {
             </table>
           </div>
         )}
-      </section>
-    </main>
+      </Card>
+    </Container>
   );
 }

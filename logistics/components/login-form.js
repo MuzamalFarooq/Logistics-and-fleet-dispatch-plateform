@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
+import { Input, PasswordInput } from "@/components/ui/Input";
 import { loginSchema } from "@/lib/auth-validation.mjs";
 
 export function LoginForm({ callbackUrl, notice }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState(
     notice || { kind: "idle", message: "" },
   );
@@ -56,61 +58,38 @@ export function LoginForm({ callbackUrl, notice }) {
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor="signin-email">Email address</label>
-        <input
-          autoComplete="email"
-          disabled={isPending}
-          id="signin-email"
-          maxLength={320}
-          name="email"
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          type="email"
-          value={email}
-        />
-      </div>
-      <div className="field">
-        <div className="field-heading">
-          <label htmlFor="signin-password">Password</label>
+      <Input
+        autoComplete="email"
+        disabled={isPending}
+        id="signin-email"
+        label="Email address"
+        maxLength={320}
+        name="email"
+        onChange={(event) => setEmail(event.target.value)}
+        required
+        type="email"
+        value={email}
+      />
+      <PasswordInput
+        autoComplete="current-password"
+        disabled={isPending}
+        id="signin-password"
+        label="Password"
+        labelAction={
           <Link className="auth-inline-link" href="/forgot-password">
             Forgot password?
           </Link>
-        </div>
-        <div className="password-input-wrap">
-          <input
-            autoComplete="current-password"
-            disabled={isPending}
-            id="signin-password"
-            maxLength={72}
-            name="password"
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            type={showPassword ? "text" : "password"}
-            value={password}
-          />
-          <button
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            className="password-toggle"
-            disabled={isPending}
-            onClick={() => setShowPassword((visible) => !visible)}
-            type="button"
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-      </div>
-      <button className="button button-wide" disabled={isPending} type="submit">
-        {isPending ? "Signing in…" : "Sign in"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={status.kind === "idle" || status.kind === "loading" ? "" : status.kind}
-        role="status"
-        aria-live="polite"
-      >
-        {status.message}
-      </p>
+        }
+        maxLength={72}
+        name="password"
+        onChange={(event) => setPassword(event.target.value)}
+        required
+        value={password}
+      />
+      <Button loading={isPending} loadingText="Signing in…" type="submit" wide>
+        Sign in
+      </Button>
+      <FormMessage kind={status.kind} message={status.message} />
     </form>
   );
 }

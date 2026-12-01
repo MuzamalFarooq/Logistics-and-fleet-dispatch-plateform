@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import { OrganizationForm } from "@/components/organization-form";
-import Link from "next/link";
+import { LoadingSurface } from "@/components/shared/LoadingSurface";
 import { authOptions } from "@/lib/auth";
 import { getUserMemberships } from "@/lib/workspace";
 
@@ -12,7 +13,7 @@ export const metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<div className="surface-panel loading-surface" aria-label="Loading setup" />}>
+    <Suspense fallback={<LoadingSurface label="Loading setup" />}>
       <OnboardingContent />
     </Suspense>
   );
@@ -32,24 +33,16 @@ async function OnboardingContent() {
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-copy" aria-labelledby="onboarding-title">
-        <Link className="brand" href="/dashboard">
-          <span className="brand-mark" aria-hidden="true">
-            F
-          </span>
-          <span>Fleet operations</span>
-        </Link>
-        <h1 id="onboarding-title">Start with your workspace.</h1>
-        <p>
-          Give your organization a name. You can invite your team after setup.
-        </p>
-      </section>
-      <section className="surface-panel auth-panel" aria-labelledby="workspace-form-title">
-        <h2 id="workspace-form-title">Create an organization</h2>
-        <p>You’ll be the owner and can manage member access.</p>
-        <OrganizationForm />
-      </section>
-    </main>
+    <AuthLayout
+      brandHref="/dashboard"
+      description="Give your organization a name. You can invite your team after setup."
+      panelDescription="You’ll be the owner and can manage member access."
+      panelTitle="Create an organization"
+      panelTitleId="workspace-form-title"
+      title="Start with your workspace."
+      titleId="onboarding-title"
+    >
+      <OrganizationForm />
+    </AuthLayout>
   );
 }

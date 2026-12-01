@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LegalPageShell } from "@/components/legal-page-shell";
+import { LegalDocument } from "@/components/legal/LegalDocument";
 
 export const metadata = {
   title: "Privacy Policy · CargoNex",
@@ -86,8 +86,7 @@ function Placeholder({ children }) {
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPageShell
-      activeRoute="/privacy-policy"
+    <LegalDocument
       title="Privacy Policy"
       description="This Privacy Policy explains how CargoNex collects, uses, stores, and shares information when you visit our website, authenticate with email and password or Google Sign-In, and manage an organization workspace."
       lastUpdated="December 2, 2026"
@@ -865,6 +864,6 @@ export default function PrivacyPolicyPage() {
           </div>
         </dl>
       </section>
-    </LegalPageShell>
+    </LegalDocument>
   );
 }

@@ -2,6 +2,8 @@
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { Button } from "@/components/shared/Button";
+import { FormMessage } from "@/components/ui/FormMessage";
 
 export function GoogleSignInButton({ callbackUrl }) {
   const [isPending, setIsPending] = useState(false);
@@ -32,23 +34,22 @@ export function GoogleSignInButton({ callbackUrl }) {
 
   return (
     <div>
-      <button
-        className="button button-secondary button-wide google-button"
-        disabled={isPending}
+      <Button
+        className="google-button"
+        loading={isPending}
+        loadingText="Connecting to Google…"
         onClick={handleSignIn}
-        type="button"
+        variant="secondary"
+        wide
       >
-        <span aria-hidden="true" className="google-mark">G</span>
+        {!isPending ? (
+          <span aria-hidden="true" className="google-mark">
+            G
+          </span>
+        ) : null}
         {isPending ? "Connecting to Google…" : "Continue with Google"}
-      </button>
-      <p
-        className="form-message"
-        data-kind={error ? "error" : ""}
-        role="status"
-        aria-live="polite"
-      >
-        {error}
-      </p>
+      </Button>
+      <FormMessage kind={error ? "error" : "idle"} message={error} />
     </div>
   );
 }

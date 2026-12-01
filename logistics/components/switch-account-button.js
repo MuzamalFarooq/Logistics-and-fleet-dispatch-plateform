@@ -1,19 +1,19 @@
 "use client";
 
 import { signOut } from "next-auth/react";
+import { Button } from "@/components/shared/Button";
 
 export function SwitchAccountButton({ callbackUrl }) {
   return (
-    <button
-      className="button button-secondary"
+    <Button
       onClick={() =>
         signOut({
           callbackUrl: `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`,
         })
       }
-      type="button"
+      variant="secondary"
     >
       Switch account
-    </button>
+    </Button>
   );
 }
