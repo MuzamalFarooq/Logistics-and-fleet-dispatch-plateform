@@ -1,3 +1,4 @@
+import { AuthLegalNotice } from "@/components/auth-legal-notice";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { SignupForm } from "@/components/signup-form";
 import { getSafeCallbackUrl } from "@/lib/auth-redirects.mjs";
@@ -43,6 +44,7 @@ async function SignupPageContent({ searchParams }) {
         <SignupForm />
         <div className="auth-divider"><span>or</span></div>
         <GoogleSignInButton callbackUrl={callbackUrl} />
+        <AuthLegalNotice mode="signup" />
       </section>
     </main>
   );

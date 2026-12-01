@@ -658,6 +658,8 @@ export function LandingPage() {
           <nav className="landing-footer__links" aria-label="Footer navigation">
             <a href="#features">Roadmap</a>
             <a href="#faq">FAQ</a>
+            <Link href="/privacy-policy">Privacy Policy</Link>
+            <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
             <Link href="/login">Sign in</Link>
           </nav>
           <span className="landing-footer__copyright">

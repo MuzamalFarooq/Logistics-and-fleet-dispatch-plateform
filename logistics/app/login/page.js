@@ -1,3 +1,4 @@
+import { AuthLegalNotice } from "@/components/auth-legal-notice";
 import { LoginForm } from "@/components/login-form";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { getSafeCallbackUrl } from "@/lib/auth-redirects.mjs";
@@ -52,6 +53,7 @@ async function LoginPageContent({ searchParams }) {
         <LoginForm callbackUrl={callbackUrl} notice={notice} />
         <div className="auth-divider"><span>or</span></div>
         <GoogleSignInButton callbackUrl={callbackUrl} />
+        <AuthLegalNotice mode="login" />
         <p className="auth-footnote">
           New to Fleet Operations? <Link className="auth-inline-link" href="/signup">Create an account</Link>
         </p>
