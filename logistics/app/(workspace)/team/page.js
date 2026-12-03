@@ -20,7 +20,15 @@ export const metadata = {
 
 export default function TeamPage({ searchParams }) {
   return (
-    <Suspense fallback={<LoadingSurface label="Loading team" />}>
+    <Suspense
+      fallback={
+        <LoadingSurface
+          initialMessage="Synchronizing operational data..."
+          label="Loading team"
+          variant="panel"
+        />
+      }
+    >
       <TeamContent searchParams={searchParams} />
     </Suspense>
   );

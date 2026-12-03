@@ -25,6 +25,14 @@
   --color-danger: #873722;
   --color-danger-soft: #f6e5df;
   --color-on-accent: #f5f2e9;
+  --color-loader-bg: #0b1418;
+  --color-loader-bg-deep: #070d10;
+  --color-loader-surface: #111e24;
+  --color-loader-border: #20343d;
+  --color-loader-ink: #f2f5f3;
+  --color-loader-muted: #94a8a3;
+  --color-loader-emerald: #2ea578;
+  --color-loader-emerald-soft: #14362b;
   --font-body: var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono);
   --radius-control: 0.6rem;
@@ -662,12 +670,6 @@ select {
 
 .notice-panel p {
   color: var(--color-muted);
-}
-
-.loading-surface {
-  max-width: 74rem;
-  min-height: 11rem;
-  margin: 3rem auto;
 }
 
 @media (max-width: 52rem) {
@@ -2764,5 +2766,401 @@ select {
 
   .legal-section__header {
     gap: 0.55rem;
+  }
+}
+
+/* CargoNex Branded Loading Experience */
+
+@keyframes cargonex-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cargonex-logo-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cargonex-route-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.35;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.35;
+  }
+}
+
+@keyframes cargonex-carrier-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  78% {
+    offset-distance: 100%;
+    opacity: 1;
+    transform: scale(1);
+  }
+  92% {
+    offset-distance: 100%;
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes cargonex-node-pulse {
+  0%,
+  68% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes cargonex-waypoint-glow {
+  0%,
+  25% {
+    opacity: 0.4;
+  }
+  45%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes cargonex-progress-sweep {
+  0% {
+    transform: translateX(-65%) scaleX(0.32);
+  }
+  50% {
+    transform: translateX(25%) scaleX(0.55);
+  }
+  100% {
+    transform: translateX(115%) scaleX(0.32);
+  }
+}
+
+.cargonex-loader {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  overflow: hidden;
+  color: var(--color-loader-ink);
+  background-color: var(--color-loader-bg);
+  background-image:
+    radial-gradient(
+      circle at 50% 24%,
+      color-mix(in srgb, var(--color-loader-emerald) 14%, transparent),
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 82% 82%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent 48%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-loader-border) 36%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-loader-border) 36%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(180deg, var(--color-loader-bg) 0%, var(--color-loader-bg-deep) 100%);
+  background-size: 100% 100%, 100% 100%, 2.75rem 2.75rem, 2.75rem 2.75rem, 100% 100%;
+  animation: cargonex-fade-in 260ms ease-out both;
+}
+
+.cargonex-loader--fullscreen {
+  min-height: 100svh;
+  width: 100%;
+  padding: clamp(1.5rem, 4vw, 3rem) 1.25rem;
+}
+
+.cargonex-loader--panel {
+  width: min(100% - 2.5rem, 74rem);
+  min-height: clamp(23rem, 56svh, 33rem);
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto;
+  padding: clamp(1.75rem, 4vw, 3rem) 1.25rem;
+  border: 1px solid var(--color-loader-border);
+  border-radius: var(--radius-panel);
+}
+
+.cargonex-loader__core {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 31rem;
+  text-align: center;
+}
+
+.cargonex-loader__brand-block {
+  display: grid;
+  justify-items: center;
+  animation: cargonex-logo-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cargonex-loader__emblem {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid color-mix(in srgb, var(--color-loader-emerald) 48%, var(--color-loader-border));
+  border-radius: 1.05rem;
+  background: var(--color-loader-surface);
+  color: var(--color-loader-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-loader-emerald) 14%, transparent);
+}
+
+.cargonex-loader__emblem-accent {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  pointer-events: none;
+}
+
+.cargonex-loader__name {
+  margin: 1.15rem 0 0;
+  color: var(--color-loader-ink);
+  font-size: clamp(1.55rem, 3.2vw, 2rem);
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.cargonex-loader__tagline {
+  margin: 0.45rem 0 0;
+  color: var(--color-loader-muted);
+  font-size: clamp(0.86rem, 1.8vw, 0.96rem);
+  line-height: 1.5;
+}
+
+.cargonex-loader__route-wrap {
+  width: 100%;
+  max-width: 27rem;
+  margin-top: 1.75rem;
+  padding: 0.9rem 1rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-loader-border) 85%, transparent);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--color-loader-surface) 84%, transparent);
+}
+
+.cargonex-loader__route-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cargonex-route-track {
+  fill: none;
+  stroke: var(--color-loader-border);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+}
+
+.cargonex-route-active {
+  fill: none;
+  stroke: var(--color-loader-emerald);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: cargonex-route-draw 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.cargonex-route-node {
+  fill: var(--color-loader-surface);
+  stroke: var(--color-loader-muted);
+  stroke-width: 2;
+}
+
+.cargonex-route-node--origin {
+  stroke: var(--color-loader-emerald);
+}
+
+.cargonex-route-node--waypoint {
+  stroke: var(--color-loader-emerald);
+  animation: cargonex-waypoint-glow 3.2s ease-in-out infinite;
+}
+
+.cargonex-route-node--destination {
+  stroke: var(--color-accent);
+}
+
+.cargonex-route-node-pulse {
+  fill: color-mix(in srgb, var(--color-accent) 32%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cargonex-node-pulse 3.2s ease-out infinite;
+}
+
+.cargonex-route-carrier {
+  offset-path: path("M 26 76 C 95 76, 118 28, 195 34 C 266 39, 286 78, 354 62 C 392 53, 412 34, 434 30");
+  offset-distance: 0%;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cargonex-carrier-travel 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.cargonex-route-carrier__halo {
+  fill: color-mix(in srgb, var(--color-loader-emerald) 30%, transparent);
+}
+
+.cargonex-route-carrier__core {
+  fill: var(--color-loader-ink);
+  stroke: var(--color-loader-emerald);
+  stroke-width: 2;
+}
+
+.cargonex-loader__progress {
+  width: 100%;
+  max-width: 19rem;
+  margin-top: 1.5rem;
+}
+
+.cargonex-loader__progress-track {
+  position: relative;
+  height: 0.22rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-loader-border);
+}
+
+.cargonex-loader__progress-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--color-loader-emerald-soft),
+    var(--color-loader-emerald) 55%,
+    var(--color-loader-ink)
+  );
+  transform-origin: left center;
+  animation: cargonex-progress-sweep 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.cargonex-loader__status {
+  min-height: 1.45rem;
+  margin: 0.75rem 0 0;
+  color: var(--color-loader-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  transition: opacity var(--dur-short) ease;
+}
+
+.cargonex-loader__status.is-fading {
+  opacity: 0.35;
+}
+
+.cargonex-loader__footer {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  margin-top: 1.75rem;
+  color: var(--color-loader-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.cargonex-loader__footer strong {
+  color: var(--color-loader-ink);
+  font-weight: 580;
+}
+
+@media (max-width: 38rem) {
+  .cargonex-loader--panel {
+    width: min(100% - 1.5rem, 74rem);
+    min-height: 21rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .cargonex-loader__emblem {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .cargonex-loader__route-wrap {
+    margin-top: 1.35rem;
+    padding: 0.75rem 0.75rem 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cargonex-route-active {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    animation: none;
+  }
+
+  .cargonex-route-carrier {
+    offset-distance: 100%;
+    opacity: 1;
+    animation: none;
+  }
+
+  .cargonex-route-node-pulse,
+  .cargonex-route-node--waypoint,
+  .cargonex-loader__brand-block,
+  .cargonex-loader {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .cargonex-loader__progress-bar {
+    animation: none;
+    transform: translateX(0) scaleX(0.62);
   }
 }

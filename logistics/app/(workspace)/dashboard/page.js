@@ -17,7 +17,15 @@ export const metadata = {
 
 export default function DashboardPage({ searchParams }) {
   return (
-    <Suspense fallback={<LoadingSurface label="Loading workspace" />}>
+    <Suspense
+      fallback={
+        <LoadingSurface
+          initialMessage="Preparing your dashboard..."
+          label="Loading workspace"
+          variant="panel"
+        />
+      }
+    >
       <DashboardContent searchParams={searchParams} />
     </Suspense>
   );

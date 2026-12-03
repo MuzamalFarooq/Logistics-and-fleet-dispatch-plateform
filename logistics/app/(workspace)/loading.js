@@ -1,5 +1,11 @@
 import { LoadingSurface } from "@/components/shared/LoadingSurface";
 
 export default function WorkspaceLoading() {
-  return <LoadingSurface label="Loading workspace" />;
+  return (
+    <LoadingSurface
+      initialMessage="Loading fleet operations..."
+      label="Loading workspace"
+      variant="panel"
+    />
+  );
 }

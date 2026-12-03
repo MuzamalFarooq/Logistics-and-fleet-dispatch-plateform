@@ -13,7 +13,15 @@ export const metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<LoadingSurface label="Loading setup" />}>
+    <Suspense
+      fallback={
+        <LoadingSurface
+          initialMessage="Preparing logistics workspace..."
+          label="Loading setup"
+          variant="fullscreen"
+        />
+      }
+    >
       <OnboardingContent />
     </Suspense>
   );

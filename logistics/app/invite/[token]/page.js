@@ -21,7 +21,15 @@ export const metadata = {
 
 export default function InvitationPage({ params }) {
   return (
-    <Suspense fallback={<LoadingSurface label="Loading invitation" />}>
+    <Suspense
+      fallback={
+        <LoadingSurface
+          initialMessage="Preparing logistics workspace..."
+          label="Loading invitation"
+          variant="fullscreen"
+        />
+      }
+    >
       <InvitationContent params={params} />
     </Suspense>
   );

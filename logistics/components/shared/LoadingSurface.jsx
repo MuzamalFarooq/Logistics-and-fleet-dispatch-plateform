@@ -1,8 +1,17 @@
-export function LoadingSurface({ label = "Loading", className = "" }) {
+import { CargoNexLoader } from "@/components/shared/CargoNexLoader";
+
+export function LoadingSurface({
+  label = "Loading",
+  variant = "panel",
+  initialMessage = "Preparing logistics workspace...",
+  className = "",
+}) {
   return (
-    <div
-      className={`surface-panel loading-surface${className ? ` ${className}` : ""}`}
-      aria-label={label}
+    <CargoNexLoader
+      className={className}
+      initialMessage={initialMessage}
+      label={label}
+      variant={variant}
     />
   );
 }
