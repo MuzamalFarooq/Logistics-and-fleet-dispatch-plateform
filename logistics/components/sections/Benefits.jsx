@@ -10,7 +10,7 @@ const benefits = [
   {
     title: "More informed fleet use",
     description:
-      "Use vehicle availability and utilization views to support planning.",
+      "Use vehicles availability and utilization views to support planning.",
   },
   {
     title: "Clearer dispatch planning",
