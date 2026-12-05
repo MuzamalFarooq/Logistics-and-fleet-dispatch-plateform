@@ -1,3 +1,4 @@
+import { LandingMotionProvider } from "@/components/motion/LandingMotionProvider";
 import { Benefits } from "@/components/sections/Benefits";
 import { CTA } from "@/components/sections/CTA";
 import { Faq } from "@/components/sections/Faq";
@@ -9,7 +10,7 @@ import { Solutions } from "@/components/sections/Solutions";
 
 export default function Home() {
   return (
-    <>
+    <LandingMotionProvider>
       <Hero />
       <Features />
       <RoleAccess />
@@ -18,6 +19,6 @@ export default function Home() {
       <Solutions />
       <Faq />
       <CTA />
-    </>
+    </LandingMotionProvider>
   );
 }

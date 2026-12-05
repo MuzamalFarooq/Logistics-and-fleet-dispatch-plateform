@@ -6,7 +6,7 @@ import { Container } from "@/components/shared/Container";
 export function CTA() {
   return (
     <section className="landing-final" aria-labelledby="cta-title">
-      <Container className="landing-final__inner">
+      <Container className="landing-final__inner" data-motion="reveal">
         <div>
           <p className="landing-eyebrow">Your team workspace starts here</p>
           <h2 id="cta-title">Build the foundation. Bring your team in.</h2>

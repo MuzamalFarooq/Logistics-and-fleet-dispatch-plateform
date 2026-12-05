@@ -44,7 +44,7 @@ export function Faq() {
       aria-labelledby="faq-title"
     >
       <Container className="landing-faq__grid">
-        <div className="landing-faq__intro">
+        <div className="landing-faq__intro" data-motion="reveal">
           <SectionHeading
             eyebrow="Questions, answered"
             title="Know what is ready today."
@@ -56,9 +56,13 @@ export function Faq() {
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <div className="landing-faq-list">
+        <div className="landing-faq-list" data-motion="stagger-group">
           {faqs.map((faq) => (
-            <details className="landing-faq-item" key={faq.question}>
+            <details
+              className="landing-faq-item"
+              data-motion="stagger-item"
+              key={faq.question}
+            >
               <summary>
                 <span>{faq.question}</span>
                 <ChevronDown size={19} aria-hidden="true" />

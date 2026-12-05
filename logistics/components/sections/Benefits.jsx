@@ -10,7 +10,7 @@ const benefits = [
   {
     title: "More informed fleet use",
     description:
-      "Use vehicles availability and utilization views to support planning.",
+      "Use vehicle availability and utilization views to support planning.",
   },
   {
     title: "Clearer dispatch planning",
@@ -42,15 +42,21 @@ export function Benefits() {
       aria-labelledby="benefits-title"
     >
       <Container className="landing-benefits__grid">
-        <SectionHeading
-          eyebrow="The intended impact"
-          title="Built to make busy days easier to coordinate."
-          titleId="benefits-title"
-          description="These are goals for the planned operations modules, not measured outcomes or current-release claims."
-        />
-        <ul className="landing-benefit-list">
+        <div data-motion="reveal">
+          <SectionHeading
+            eyebrow="The intended impact"
+            title="Built to make busy days easier to coordinate."
+            titleId="benefits-title"
+            description="These are goals for the planned operations modules, not measured outcomes or current-release claims."
+          />
+        </div>
+        <ul className="landing-benefit-list" data-motion="stagger-group">
           {benefits.map((benefit, index) => (
-            <li className="landing-benefit" key={benefit.title}>
+            <li
+              className="landing-benefit"
+              data-motion="stagger-item"
+              key={benefit.title}
+            >
               <span className="landing-benefit__index" aria-hidden="true">
                 0{index + 1}
               </span>

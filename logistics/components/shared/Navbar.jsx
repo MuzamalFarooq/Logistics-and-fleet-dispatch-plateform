@@ -167,9 +167,10 @@ export function Navbar({
                   Sign in
                 </Link>
                 <Button
+                  className="landing-button--compact"
                   href="/signup"
                   onClick={closeMenu}
-                  variant="quiet"
+                  size="landing"
                 >
                   Get started
                   <ArrowRight size={16} aria-hidden="true" />
