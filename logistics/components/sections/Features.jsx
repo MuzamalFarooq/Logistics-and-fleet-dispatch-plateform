@@ -89,24 +89,27 @@ export function Features() {
             <h3>Four steps to bring your team together.</h3>
             <svg
               className="landing-setup-connector"
-              viewBox="0 0 220 24"
+              viewBox="0 0 220 28"
               fill="none"
               aria-hidden="true"
             >
               <path
                 className="landing-setup-connector__track"
-                d="M 8 12 L 212 12"
+                d="M 10 14 L 210 14"
               />
               <path
                 className="landing-setup-connector__active"
-                data-motion="route-draw"
-                d="M 8 12 L 212 12"
+                d="M 10 14 L 210 14"
                 pathLength="100"
               />
-              <circle cx="8" cy="12" r="3.5" className="landing-setup-connector__dot" />
-              <circle cx="76" cy="12" r="3" className="landing-setup-connector__dot" />
-              <circle cx="144" cy="12" r="3" className="landing-setup-connector__dot" />
-              <circle cx="212" cy="12" r="3.5" className="landing-setup-connector__dot is-end" />
+              <circle cx="10" cy="14" r="7" className="landing-setup-connector__halo is-step-1" />
+              <circle cx="10" cy="14" r="3.6" className="landing-setup-connector__dot is-step-1" />
+              <circle cx="76" cy="14" r="7" className="landing-setup-connector__halo is-step-2" />
+              <circle cx="76" cy="14" r="3.6" className="landing-setup-connector__dot is-step-2" />
+              <circle cx="144" cy="14" r="7" className="landing-setup-connector__halo is-step-3" />
+              <circle cx="144" cy="14" r="3.6" className="landing-setup-connector__dot is-step-3" />
+              <circle cx="210" cy="14" r="7" className="landing-setup-connector__halo is-step-4" />
+              <circle cx="210" cy="14" r="3.6" className="landing-setup-connector__dot is-step-4" />
             </svg>
           </div>
           <ol className="landing-steps">

@@ -3641,12 +3641,76 @@ select {
   transform: translateY(-2px);
 }
 
+@keyframes setup-line-progress {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.45;
+  }
+  25% {
+    stroke-dashoffset: 67;
+    opacity: 1;
+  }
+  50% {
+    stroke-dashoffset: 33;
+    opacity: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 100;
+    opacity: 0.45;
+  }
+}
+
+@keyframes setup-dot-blink {
+  0% {
+    fill: var(--color-surface);
+    transform: scale(1);
+  }
+  8% {
+    fill: var(--color-accent);
+    transform: scale(1.28);
+  }
+  20% {
+    fill: var(--color-accent);
+    transform: scale(1.1);
+  }
+  28%,
+  100% {
+    fill: var(--color-surface);
+    transform: scale(1);
+  }
+}
+
+@keyframes setup-halo-blink {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  8% {
+    opacity: 0.7;
+    transform: scale(1.15);
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
 .landing-setup-connector {
   display: block;
   width: 100%;
   max-width: 13.75rem;
   height: auto;
   margin-top: 1.15rem;
+  overflow: visible;
 }
 
 .landing-setup-connector__track {
@@ -3660,17 +3724,45 @@ select {
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-dasharray: 100;
-  stroke-dashoffset: 0;
+  stroke-dashoffset: 100;
+  animation: setup-line-progress 3.2s linear infinite;
+}
+
+.landing-setup-connector__halo {
+  fill: var(--color-accent-soft);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: setup-halo-blink 3.2s ease-out infinite;
 }
 
 .landing-setup-connector__dot {
   fill: var(--color-surface);
   stroke: var(--color-accent);
   stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: setup-dot-blink 3.2s ease-in-out infinite;
 }
 
-.landing-setup-connector__dot.is-end {
-  fill: var(--color-accent);
+.landing-setup-connector__halo.is-step-1,
+.landing-setup-connector__dot.is-step-1 {
+  animation-delay: 0s;
+}
+
+.landing-setup-connector__halo.is-step-2,
+.landing-setup-connector__dot.is-step-2 {
+  animation-delay: 0.8s;
+}
+
+.landing-setup-connector__halo.is-step-3,
+.landing-setup-connector__dot.is-step-3 {
+  animation-delay: 1.6s;
+}
+
+.landing-setup-connector__halo.is-step-4,
+.landing-setup-connector__dot.is-step-4 {
+  animation-delay: 2.4s;
 }
 
 .roadmap-visual {
@@ -3859,5 +3951,20 @@ select {
 
   .landing-eyebrow__caret {
     display: none;
+  }
+
+  .landing-setup-connector__active {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .landing-setup-connector__dot,
+  .landing-setup-connector__halo {
+    animation: none;
+  }
+
+  .landing-setup-connector__dot.is-step-4 {
+    fill: var(--color-accent);
   }
 }
