@@ -96,8 +96,10 @@ export function Navbar({
     <header className="landing-header">
       <div className="landing-header__inner">
         <BrandMark
+          hideLabel
           href={isHomePage ? "#home" : "/"}
           label={logo}
+          logoSrc="/cargonexlogo.png"
           onClick={closeMenu}
           variant="public"
         />

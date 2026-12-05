@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Truck } from "lucide-react";
 
@@ -6,6 +7,8 @@ export function BrandMark({
   label = "CargoNex",
   variant = "public",
   markText = "F",
+  logoSrc,
+  hideLabel = false,
   onClick,
   className = "",
 }) {
@@ -30,10 +33,27 @@ export function BrandMark({
       href={href}
       onClick={onClick}
     >
-      <span className="landing-brand__mark" aria-hidden="true">
-        <Truck size={19} strokeWidth={1.8} />
-      </span>
-      <span>{label}</span>
+      {logoSrc ? (
+        <span
+          className="landing-brand__logo-wrap"
+          aria-hidden={hideLabel ? undefined : "true"}
+        >
+          <Image
+            alt={hideLabel ? label : ""}
+            className="landing-brand__logo"
+            height={112}
+            priority
+            sizes="(max-width: 52rem) 76px, 96px"
+            src={logoSrc}
+            width={112}
+          />
+        </span>
+      ) : (
+        <span className="landing-brand__mark" aria-hidden="true">
+          <Truck size={19} strokeWidth={1.8} />
+        </span>
+      )}
+      {hideLabel && logoSrc ? null : <span>{label}</span>}
     </Link>
   );
 }
