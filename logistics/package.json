@@ -1,49 +1,44 @@
 {
-  "name": "logistics",
+  "name": "cargo-nex",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "postinstall": "prisma generate",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test",
-    "hallmark:static": "node .agents/skills/hallmark/scripts/sloplint.mjs app/globals.css --scope page",
-    "hallmark:render": "node .agents/skills/hallmark/scripts/sloplint.mjs --scope page --url http://localhost:3000 --url http://localhost:3000/login --url http://localhost:3000/signup",
+    "test": "node --test test/*.test.mjs",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.mjs",
-    "admin:bootstrap": "node scripts/bootstrap-admin.mjs"
+    "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
+    "hallmark:static": "node .agents/skills/hallmark/scripts/sloplint.mjs",
+    "hallmark:render": "node .agents/skills/hallmark/scripts/capture.mjs"
   },
   "dependencies": {
-    "@neon/config": "^1.14.13",
-    "@next-auth/prisma-adapter": "1.0.7",
-    "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1",
-    "@react-three/fiber": "^9.8.2",
-    "bcryptjs": "3.0.3",
-    "dotenv": "^18.0.10",
-    "gsap": "^3.15.1",
-    "lucide-react": "1.84.0",
+    "@next-auth/prisma-adapter": "^1.0.7",
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "bcryptjs": "^3.0.0",
+    "gsap": "^3.13.0",
+    "lucide-react": "^0.468.0",
     "next": "16.4.6",
-    "next-auth": "4.24.15",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "resend": "6.41.0",
-    "three": "^0.187.0",
-    "zod": "4.6.7"
+    "next-auth": "^4.24.11",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "resend": "^6.0.0",
+    "three": "^0.183.0",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "eslint": "^9",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@tailwindcss/turbopack": "^4.1.0",
+    "eslint": "^9.0.0",
     "eslint-config-next": "16.4.6",
-    "prisma": "7.10.1",
-    "puppeteer-core": "25.19.0",
-    "tailwindcss": "4.3.3"
-  },
-  "overrides": {
-    "effect": "3.22.1"
+    "prisma": "^7.0.0",
+    "puppeteer-core": "^24.0.0",
+    "tailwindcss": "^4.1.0"
   }
 }

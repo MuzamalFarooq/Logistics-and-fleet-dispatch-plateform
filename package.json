@@ -1,0 +1,19 @@
+{
+  "name": "logistics-and-fleet-dispatch-platform",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix logistics run dev",
+    "build": "npm --prefix logistics run build",
+    "start": "npm --prefix logistics run start",
+    "lint": "npm --prefix logistics run lint",
+    "test": "npm --prefix logistics test",
+    "db:generate": "npm --prefix logistics run db:generate",
+    "db:deploy": "npm --prefix logistics run db:deploy",
+    "db:migrate": "npm --prefix logistics run db:migrate",
+    "db:seed": "npm --prefix logistics run db:seed",
+    "admin:bootstrap": "npm --prefix logistics run admin:bootstrap",
+    "hallmark:static": "npm --prefix logistics run hallmark:static",
+    "hallmark:render": "npm --prefix logistics run hallmark:render"
+  }
+}
