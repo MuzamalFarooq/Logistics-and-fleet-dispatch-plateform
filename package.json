@@ -1,19 +1,45 @@
 {
-  "name": "logistics-and-fleet-dispatch-platform",
+  "name": "cargo-nex",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix logistics run dev",
-    "build": "npm --prefix logistics run build",
-    "start": "npm --prefix logistics run start",
-    "lint": "npm --prefix logistics run lint",
-    "test": "npm --prefix logistics test",
-    "db:generate": "npm --prefix logistics run db:generate",
-    "db:deploy": "npm --prefix logistics run db:deploy",
-    "db:migrate": "npm --prefix logistics run db:migrate",
-    "db:seed": "npm --prefix logistics run db:seed",
-    "admin:bootstrap": "npm --prefix logistics run admin:bootstrap",
-    "hallmark:static": "npm --prefix logistics run hallmark:static",
-    "hallmark:render": "npm --prefix logistics run hallmark:render"
+    "dev": "next dev",
+    "postinstall": "prisma generate",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test test/*.test.mjs",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.mjs",
+    "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
+    "hallmark:static": "node .agents/skills/hallmark/scripts/sloplint.mjs",
+    "hallmark:render": "node .agents/skills/hallmark/scripts/capture.mjs"
+  },
+  "dependencies": {
+    "@next-auth/prisma-adapter": "^1.0.7",
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "bcryptjs": "^3.0.0",
+    "gsap": "^3.13.0",
+    "lucide-react": "^0.468.0",
+    "next": "16.4.6",
+    "next-auth": "^4.24.11",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "resend": "^6.0.0",
+    "three": "^0.183.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@tailwindcss/turbopack": "^4.1.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "16.4.6",
+    "prisma": "^7.0.0",
+    "puppeteer-core": "^24.0.0",
+    "tailwindcss": "^4.1.0"
   }
 }
