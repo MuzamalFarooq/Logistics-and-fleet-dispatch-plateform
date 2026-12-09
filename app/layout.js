@@ -12,6 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://cargonex.muzamal.site"),
   title: {
     default: "Fleet Operations",
     template: "%s · Fleet Operations",

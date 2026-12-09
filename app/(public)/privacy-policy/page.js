@@ -2,9 +2,28 @@ import Link from "next/link";
 import { LegalDocument } from "@/components/legal/LegalDocument";
 
 export const metadata = {
-  title: "Privacy Policy · CargoNex",
+  title: {
+    absolute: "Privacy Policy · CargoNex",
+  },
   description:
     "How CargoNex collects, uses, stores, and protects account, workspace, operational, and Google Sign-In information.",
+  alternates: {
+    canonical: "/privacy-policy",
+  },
+  openGraph: {
+    type: "website",
+    url: "/privacy-policy",
+    title: "Privacy Policy · CargoNex",
+    description:
+      "How CargoNex collects, uses, stores, and protects account, workspace, operational, and Google Sign-In information.",
+    siteName: "CargoNex",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy · CargoNex",
+    description:
+      "How CargoNex collects, uses, stores, and protects account, workspace, operational, and Google Sign-In information.",
+  },
 };
 
 const sections = [
@@ -89,7 +108,7 @@ export default function PrivacyPolicyPage() {
     <LegalDocument
       title="Privacy Policy"
       description="This Privacy Policy explains how CargoNex collects, uses, stores, and shares information when you visit our website, authenticate with email and password or Google Sign-In, and manage an organization workspace."
-      lastUpdated="December 2, 2026"
+      lastUpdated="December 9, 2026"
       effectiveDate="December 2, 2026"
       sections={sections}
     >
@@ -121,8 +140,15 @@ export default function PrivacyPolicyPage() {
           CargoNex (&ldquo;CargoNex,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo;
           or &ldquo;our&rdquo;), operated by{" "}
           <Placeholder>[Company Legal Name]</Placeholder> (also presented in
-          parts of the application interface as Fleet Operations), provides a
-          cloud-based logistics and fleet dispatch workspace platform.
+          parts of the application interface as Fleet Operations) at{" "}
+          <a
+            className="legal-inline-link"
+            href="https://cargonex.muzamal.site"
+          >
+            https://cargonex.muzamal.site
+          </a>
+          , provides a cloud-based logistics and fleet dispatch workspace
+          platform.
         </p>
         <p>
           This Privacy Policy applies to personal and operational information
@@ -837,6 +863,17 @@ export default function PrivacyPolicyPage() {
           <div>
             <dt>Platform</dt>
             <dd>CargoNex</dd>
+          </div>
+          <div>
+            <dt>Website</dt>
+            <dd>
+              <a
+                className="legal-inline-link"
+                href="https://cargonex.muzamal.site"
+              >
+                https://cargonex.muzamal.site
+              </a>
+            </dd>
           </div>
           <div>
             <dt>Legal entity</dt>
