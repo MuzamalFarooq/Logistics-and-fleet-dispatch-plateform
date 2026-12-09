@@ -21,7 +21,6 @@ export function LegalDocument({
           </Link>
 
           <div className="legal-hero__header">
-            <p className="legal-doc-label">Legal documentation</p>
             <h1 id="legal-page-title">{title}</h1>
             <p className="legal-hero__description">{description}</p>
           </div>

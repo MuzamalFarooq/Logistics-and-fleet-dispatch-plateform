@@ -2527,7 +2527,7 @@ select {
   max-height: calc(100svh - 12rem);
   overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0.35rem;
   list-style: none;
 }
 
@@ -2717,6 +2717,7 @@ select {
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .legal-section h3 {
@@ -2725,9 +2726,11 @@ select {
   font-size: 1.05rem;
   font-weight: 620;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .legal-section p {
+  max-width: 68ch;
   margin: 0.85rem 0 0;
   color: var(--color-ink);
   font-size: 0.97rem;
@@ -2738,6 +2741,7 @@ select {
 .legal-section ol {
   display: grid;
   gap: 0.6rem;
+  max-width: 68ch;
   margin: 0.85rem 0 0;
   padding-left: 1.35rem;
   color: var(--color-ink);
