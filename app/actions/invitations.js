@@ -35,13 +35,51 @@ export async function createInvitationAction(_previousState, formData) {
 
   const { organizationId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
-  const membership = await getOrganizationMembership(session.user.id, organizationId);
+  const [membership, settings] = await Promise.all([
+    getOrganizationMembership(session.user.id, organizationId),
+    prisma.platformSetting.findUnique({
+      where: { id: "default" },
+      select: { maintenanceMode: true, defaultMaxMembersPerOrg: true },
+    }),
+  ]);
+
+  if (settings?.maintenanceMode) {
+    return { error: "Platform maintenance is active. Invitations are temporarily paused." };
+  }
 
   if (
     !membership ||
     !canAccessOrganization(membership, organizationId, "members:invite")
   ) {
     return { error: "You do not have permission to invite members to this workspace." };
+  }
+
+  if (membership.organization.status !== "ACTIVE") {
+    return {
+      error: `This workspace is ${membership.organization.status.toLowerCase()} and cannot send invitations.`,
+    };
+  }
+
+  const now = new Date();
+  const [memberCount, pendingInviteCount, activeSubscription] = await Promise.all([
+    prisma.membership.count({ where: { organizationId } }),
+    prisma.invitation.count({
+      where: { organizationId, status: "SENT", expiresAt: { gt: now } },
+    }),
+    prisma.subscription.findFirst({
+      where: { organizationId, status: { in: ["ACTIVE", "TRIALING"] } },
+      orderBy: { createdAt: "desc" },
+      select: { plan: { select: { maxUsers: true } } },
+    }),
+  ]);
+
+  const maxMembers =
+    activeSubscription?.plan?.maxUsers ?? settings?.defaultMaxMembersPerOrg ?? 25;
+
+  if (maxMembers > 0 && memberCount + pendingInviteCount >= maxMembers) {
+    return {
+      error: `Workspace member limit (${maxMembers}) reached. Upgrade your plan or revoke pending invitations.`,
+    };
   }
 
   const existingUser = await prisma.user.findUnique({
@@ -64,7 +102,6 @@ export async function createInvitationAction(_previousState, formData) {
     return { error: "That person is already a workspace member." };
   }
 
-  const now = new Date();
   const activeInvitation = await prisma.invitation.findFirst({
     where: {
       organizationId,
@@ -216,6 +253,7 @@ export async function acceptInvitationAction(_previousState, formData) {
       role: true,
       status: true,
       expiresAt: true,
+      organization: { select: { status: true } },
     },
   });
 
@@ -225,6 +263,10 @@ export async function acceptInvitationAction(_previousState, formData) {
     invitation.expiresAt <= new Date()
   ) {
     return { error: "This invitation link is invalid or has expired." };
+  }
+
+  if (invitation.organization?.status !== "ACTIVE") {
+    return { error: "This workspace is not currently active." };
   }
 
   if (normalizeEmail(session.user.email) !== invitation.email) {

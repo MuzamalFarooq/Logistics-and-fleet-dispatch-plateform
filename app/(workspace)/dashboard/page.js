@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { WorkspacePicker } from "@/components/workspace/WorkspacePicker";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isPlatformAdminRole } from "@/lib/super-admin-policy.mjs";
 import { getOrganizationMembership, getUserMemberships } from "@/lib/workspace";
 
 export const metadata = {
@@ -38,18 +39,42 @@ async function DashboardContent({ searchParams }) {
     redirect("/login");
   }
 
-  const memberships = await getUserMemberships(session.user.id);
-
-  if (memberships.length === 0) {
-    redirect("/onboarding");
-  }
-
   const query = await searchParams;
   const organizationId =
     typeof query?.organizationId === "string" &&
     query.organizationId.length <= 30
       ? query.organizationId
       : undefined;
+
+  if (isPlatformAdminRole(session.user.platformRole) && !organizationId) {
+    redirect("/super-admin");
+  }
+
+  const [memberships, settings] = await Promise.all([
+    getUserMemberships(session.user.id),
+    prisma.platformSetting.findUnique({
+      where: { id: "default" },
+      select: { maintenanceMode: true, supportEmail: true },
+    }),
+  ]);
+
+  if (settings?.maintenanceMode && !isPlatformAdminRole(session.user.platformRole)) {
+    return (
+      <Container as="main" variant="workspace">
+        <Card as="section" className="workspace-panel notice-panel">
+          <h1>Scheduled maintenance in progress</h1>
+          <p>
+            CargoNex workspaces are temporarily paused for platform maintenance.
+            {settings.supportEmail ? ` Contact ${settings.supportEmail} for urgent inquiries.` : ""}
+          </p>
+        </Card>
+      </Container>
+    );
+  }
+
+  if (memberships.length === 0) {
+    redirect("/onboarding");
+  }
 
   if (!organizationId && memberships.length === 1) {
     redirect(`/dashboard?organizationId=${encodeURIComponent(memberships[0].organizationId)}`);
@@ -69,6 +94,29 @@ async function DashboardContent({ searchParams }) {
 
   if (!membership) {
     notFound();
+  }
+
+  if (membership.organization.status !== "ACTIVE") {
+    const statusLabels = {
+      PENDING: "Pending platform approval",
+      SUSPENDED: "Workspace suspended",
+      DEACTIVATED: "Workspace deactivated",
+    };
+
+    return (
+      <Container as="main" variant="workspace">
+        <Card as="section" className="workspace-panel notice-panel">
+          <h1>{statusLabels[membership.organization.status] || "Workspace unavailable"}</h1>
+          <p>
+            {membership.organization.name} is currently{" "}
+            {membership.organization.status.toLowerCase()}.
+            {membership.organization.statusReason
+              ? ` Reason: ${membership.organization.statusReason}`
+              : " Contact platform support for assistance."}
+          </p>
+        </Card>
+      </Container>
+    );
   }
 
   const [memberCount, pendingInvitationCount] = await Promise.all([

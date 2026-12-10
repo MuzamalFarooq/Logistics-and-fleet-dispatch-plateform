@@ -12,6 +12,7 @@ import { WorkspacePicker } from "@/components/workspace/WorkspacePicker";
 import { authOptions } from "@/lib/auth";
 import { canAccessOrganization } from "@/lib/permissions.mjs";
 import { prisma } from "@/lib/prisma";
+import { isPlatformAdminRole } from "@/lib/super-admin-policy.mjs";
 import { getOrganizationMembership, getUserMemberships } from "@/lib/workspace";
 
 export const metadata = {
@@ -41,7 +42,24 @@ async function TeamContent({ searchParams }) {
     redirect("/login");
   }
 
-  const memberships = await getUserMemberships(session.user.id);
+  const [memberships, settings] = await Promise.all([
+    getUserMemberships(session.user.id),
+    prisma.platformSetting.findUnique({
+      where: { id: "default" },
+      select: { maintenanceMode: true },
+    }),
+  ]);
+
+  if (settings?.maintenanceMode && !isPlatformAdminRole(session.user.platformRole)) {
+    return (
+      <Container as="main" variant="workspace">
+        <Card as="section" className="workspace-panel notice-panel">
+          <h1>Scheduled maintenance in progress</h1>
+          <p>Team management is temporarily paused during platform maintenance.</p>
+        </Card>
+      </Container>
+    );
+  }
 
   if (memberships.length === 0) {
     redirect("/onboarding");
@@ -72,6 +90,20 @@ async function TeamContent({ searchParams }) {
 
   if (!membership) {
     notFound();
+  }
+
+  if (membership.organization.status !== "ACTIVE") {
+    return (
+      <Container as="main" variant="workspace">
+        <Card as="section" className="workspace-panel notice-panel">
+          <h1>Workspace unavailable</h1>
+          <p>
+            {membership.organization.name} is currently{" "}
+            {membership.organization.status.toLowerCase()}. Team changes are disabled.
+          </p>
+        </Card>
+      </Container>
+    );
   }
 
   if (!canAccessOrganization(membership, organizationId, "members:read")) {

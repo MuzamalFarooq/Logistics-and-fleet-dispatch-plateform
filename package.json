@@ -14,6 +14,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.mjs",
     "admin:bootstrap": "node scripts/bootstrap-admin.mjs",
+    "admin:provision": "node scripts/provision-admin.mjs",
     "hallmark:static": "node .agents/skills/hallmark/scripts/sloplint.mjs",
     "hallmark:render": "node .agents/skills/hallmark/scripts/capture.mjs"
   },

@@ -27,6 +27,27 @@ enum InvitationStatus {
   FAILED
 }
 
+enum OrganizationStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INACTIVE
+}
+
 model User {
   id                  String             @id @default(cuid())
   name                String?
@@ -35,18 +56,21 @@ model User {
   image               String?
   passwordHash        String?            @map("password_hash") @db.Text
   authVersion         Int                @default(0) @map("auth_version")
-  platformRole        PlatformRole       @default(USER) @map("platform_role")
-  createdAt           DateTime           @default(now()) @map("created_at")
-  updatedAt           DateTime           @updatedAt @map("updated_at")
-  accounts            Account[]
-  sessions            Session[]
-  passwordResetToken  PasswordResetToken?
+  platformRole           PlatformRole            @default(USER) @map("platform_role")
+  lastLoginAt            DateTime?               @map("last_login_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @updatedAt @map("updated_at")
+  accounts               Account[]
+  sessions               Session[]
+  passwordResetToken     PasswordResetToken?
   emailVerificationToken EmailVerificationToken?
-  memberships         Membership[]
-  ownedOrganizations  Organization[]     @relation("OrganizationOwner")
-  sentInvitations     Invitation[]       @relation("InvitationInviter")
-  acceptedInvitations Invitation[]       @relation("InvitationAcceptor")
-  auditLogs           AuditLog[]
+  memberships            Membership[]
+  ownedOrganizations     Organization[]          @relation("OrganizationOwner")
+  updatedOrganizations   Organization[]          @relation("OrganizationStatusUpdater")
+  sentInvitations        Invitation[]            @relation("InvitationInviter")
+  acceptedInvitations    Invitation[]            @relation("InvitationAcceptor")
+  updatedPlatformSettings PlatformSetting[]      @relation("PlatformSettingUpdater")
+  auditLogs              AuditLog[]
 
   @@map("users")
 }
@@ -123,18 +147,25 @@ model AuthRateLimit {
 }
 
 model Organization {
-  id          String       @id @default(cuid())
-  name        String       @db.VarChar(120)
-  slug        String       @unique @db.VarChar(80)
-  ownerId     String       @map("owner_id")
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
-  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  memberships Membership[]
-  invitations Invitation[]
-  auditLogs   AuditLog[]
+  id                String             @id @default(cuid())
+  name              String             @db.VarChar(120)
+  slug              String             @unique @db.VarChar(80)
+  ownerId           String             @map("owner_id")
+  status            OrganizationStatus @default(ACTIVE)
+  statusReason      String?            @map("status_reason") @db.Text
+  statusUpdatedAt   DateTime?          @map("status_updated_at")
+  statusUpdatedById String?            @map("status_updated_by_id")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  owner             User               @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  statusUpdatedBy   User?              @relation("OrganizationStatusUpdater", fields: [statusUpdatedById], references: [id], onDelete: SetNull)
+  memberships       Membership[]
+  invitations       Invitation[]
+  subscriptions     Subscription[]
+  auditLogs         AuditLog[]
 
   @@index([ownerId])
+  @@index([status, createdAt])
   @@map("organizations")
 }
 
@@ -173,6 +204,71 @@ model Invitation {
   @@map("invitations")
 }
 
+model SubscriptionPlan {
+  id                  String            @id @default(cuid())
+  name                String            @db.VarChar(80)
+  slug                String            @unique @db.VarChar(80)
+  description         String?           @db.Text
+  priceCents          Int               @default(0) @map("price_cents")
+  currency            String            @default("USD") @db.VarChar(8)
+  billingInterval     BillingInterval   @default(MONTHLY) @map("billing_interval")
+  isActive            Boolean           @default(true) @map("is_active")
+  maxUsers            Int?              @map("max_users")
+  maxVehicles         Int?              @map("max_vehicles")
+  maxMonthlyShipments Int?              @map("max_monthly_shipments")
+  features            Json?
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  subscriptions       Subscription[]
+  defaultForSettings  PlatformSetting[]
+
+  @@index([isActive])
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                      String             @id @default(cuid())
+  organizationId          String             @map("organization_id")
+  planId                  String             @map("plan_id")
+  planNameSnapshot        String             @map("plan_name_snapshot") @db.VarChar(80)
+  priceCentsSnapshot      Int                @map("price_cents_snapshot")
+  currencySnapshot        String             @default("USD") @map("currency_snapshot") @db.VarChar(8)
+  billingIntervalSnapshot BillingInterval    @default(MONTHLY) @map("billing_interval_snapshot")
+  status                  SubscriptionStatus @default(ACTIVE)
+  startedAt               DateTime           @default(now()) @map("started_at")
+  currentPeriodStart      DateTime?          @map("current_period_start")
+  currentPeriodEnd        DateTime?          @map("current_period_end")
+  canceledAt              DateTime?          @map("canceled_at")
+  createdAt               DateTime           @default(now()) @map("created_at")
+  updatedAt               DateTime           @updatedAt @map("updated_at")
+  organization            Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan                    SubscriptionPlan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([planId, status])
+  @@map("subscriptions")
+}
+
+model PlatformSetting {
+  id                             String            @id @default("default")
+  platformName                   String            @default("CargoNex") @map("platform_name") @db.VarChar(120)
+  supportEmail                   String?           @map("support_email") @db.VarChar(320)
+  supportUrl                     String?           @map("support_url") @db.VarChar(320)
+  allowOrganizationRegistration  Boolean           @default(true) @map("allow_organization_registration")
+  requireOrganizationApproval    Boolean           @default(false) @map("require_organization_approval")
+  maintenanceMode                Boolean           @default(false) @map("maintenance_mode")
+  defaultPlanId                  String?           @map("default_plan_id")
+  defaultMaxMembersPerOrg        Int               @default(25) @map("default_max_members_per_org")
+  defaultMaxVehiclesPerOrg       Int               @default(50) @map("default_max_vehicles_per_org")
+  updatedById                    String?           @map("updated_by_id")
+  createdAt                      DateTime          @default(now()) @map("created_at")
+  updatedAt                      DateTime          @updatedAt @map("updated_at")
+  defaultPlan                    SubscriptionPlan? @relation(fields: [defaultPlanId], references: [id], onDelete: SetNull)
+  updatedBy                      User?             @relation("PlatformSettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("platform_settings")
+}
+
 model AuditLog {
   id             String        @id @default(cuid())
   organizationId String?       @map("organization_id")
@@ -180,6 +276,8 @@ model AuditLog {
   action         String        @db.VarChar(100)
   entityType     String        @map("entity_type") @db.VarChar(80)
   entityId       String?       @map("entity_id") @db.VarChar(128)
+  reason         String?       @db.Text
+  ipHash         String?       @map("ip_hash") @db.VarChar(64)
   metadata       Json?
   createdAt      DateTime      @default(now()) @map("created_at")
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
@@ -187,5 +285,7 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([actorUserId, createdAt])
+  @@index([createdAt])
+  @@index([action, createdAt])
   @@map("audit_logs")
 }
