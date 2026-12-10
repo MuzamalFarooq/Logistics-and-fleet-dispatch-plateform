@@ -28,8 +28,6 @@ export function ConfirmActionDialog({
     }
 
     if (open) {
-      setReason("");
-      setValidationError("");
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -37,6 +35,12 @@ export function ConfirmActionDialog({
       dialog.close();
     }
   }, [open]);
+
+  function handleClose() {
+    setReason("");
+    setValidationError("");
+    onCancel();
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -47,6 +51,7 @@ export function ConfirmActionDialog({
       return;
     }
 
+    setReason("");
     setValidationError("");
     onConfirm(trimmed);
   }
@@ -59,7 +64,7 @@ export function ConfirmActionDialog({
       onCancel={(event) => {
         event.preventDefault();
         if (!isPending) {
-          onCancel();
+          handleClose();
         }
       }}
     >
@@ -70,7 +75,7 @@ export function ConfirmActionDialog({
             aria-label="Close dialog"
             className="admin-icon-button"
             disabled={isPending}
-            onClick={onCancel}
+            onClick={handleClose}
             type="button"
           >
             <X size={18} aria-hidden="true" />
@@ -104,7 +109,7 @@ export function ConfirmActionDialog({
         <div className="admin-dialog__actions">
           <Button
             disabled={isPending}
-            onClick={onCancel}
+            onClick={handleClose}
             type="button"
             variant="secondary"
           >
