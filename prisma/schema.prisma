@@ -15,8 +15,87 @@ enum OrganizationRole {
   OWNER
   ADMIN
   DISPATCHER
+  RIDER
   DRIVER
   VIEWER
+}
+
+enum RiderAccountStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum ShipmentStatus {
+  ASSIGNED
+  ACCEPTED
+  EN_ROUTE_TO_PICKUP
+  ARRIVED_AT_PICKUP
+  PICKED_UP
+  IN_TRANSIT
+  ARRIVED_AT_DELIVERY
+  DELIVERED
+  REJECTED
+  FAILED_PICKUP
+  DELIVERY_FAILED
+  RESCHEDULED
+  CANCELLED
+  RETURNED
+}
+
+enum ShipmentPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum EvidenceType {
+  PICKUP_PHOTO
+  DELIVERY_PHOTO
+  SIGNATURE
+  INCIDENT_PHOTO
+}
+
+enum IncidentCategory {
+  CUSTOMER_UNAVAILABLE
+  INCORRECT_ADDRESS
+  PICKUP_CLOSED
+  PACKAGE_DAMAGED
+  PACKAGE_MISSING
+  VEHICLE_BREAKDOWN
+  TRAFFIC_ROUTE
+  DELIVERY_REFUSED
+  OTHER
+}
+
+enum IncidentStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum LocationTrackingState {
+  ACTIVE
+  PAUSED
+  STOPPED
+}
+
+enum RiderNotificationType {
+  ASSIGNMENT
+  REASSIGNMENT
+  PICKUP_UPDATED
+  DELIVERY_UPDATED
+  CANCELLED
+  DISPATCHER_MESSAGE
+  URGENT
 }
 
 enum InvitationStatus {
@@ -70,6 +149,15 @@ model User {
   sentInvitations        Invitation[]            @relation("InvitationInviter")
   acceptedInvitations    Invitation[]            @relation("InvitationAcceptor")
   updatedPlatformSettings PlatformSetting[]      @relation("PlatformSettingUpdater")
+  riderProfiles           RiderProfile[]
+  createdShipments        Shipment[]             @relation("ShipmentCreator")
+  shipmentStatusUpdates   DeliveryStatusHistory[]
+  uploadedEvidence        DeliveryEvidence[]
+  reportedIncidents       DeliveryIncident[]     @relation("IncidentReporter")
+  resolvedIncidents       DeliveryIncident[]     @relation("IncidentResolver")
+  riderNotifications      RiderNotification[]
+  sentDispatchMessages    DispatchMessage[]      @relation("DispatchMessageSender")
+  receivedDispatchMessages DispatchMessage[]     @relation("DispatchMessageRecipient")
   auditLogs              AuditLog[]
 
   @@map("users")
@@ -162,6 +250,15 @@ model Organization {
   memberships       Membership[]
   invitations       Invitation[]
   subscriptions     Subscription[]
+  vehicles          Vehicle[]
+  riderProfiles     RiderProfile[]
+  shipments         Shipment[]
+  deliveryHistory   DeliveryStatusHistory[]
+  deliveryEvidence  DeliveryEvidence[]
+  deliveryIncidents DeliveryIncident[]
+  riderLocations    RiderLocation[]
+  riderNotifications RiderNotification[]
+  dispatchMessages  DispatchMessage[]
   auditLogs         AuditLog[]
 
   @@index([ownerId])
@@ -288,4 +385,237 @@ model AuditLog {
   @@index([createdAt])
   @@index([action, createdAt])
   @@map("audit_logs")
+}
+
+model Vehicle {
+  id                 String         @id @default(cuid())
+  organizationId     String         @map("organization_id")
+  registrationNumber String         @map("registration_number") @db.VarChar(40)
+  vehicleType        String         @map("vehicle_type") @db.VarChar(60)
+  capacityLabel      String?        @map("capacity_label") @db.VarChar(80)
+  maxWeightKg        Int?           @map("max_weight_kg")
+  status             VehicleStatus  @default(ACTIVE)
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+  organization       Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedRiders     RiderProfile[]
+  shipments          Shipment[]
+
+  @@unique([organizationId, registrationNumber])
+  @@index([organizationId, status])
+  @@map("vehicles")
+}
+
+model RiderProfile {
+  id                String                @id @default(cuid())
+  organizationId    String                @map("organization_id")
+  userId            String                @map("user_id")
+  employeeCode      String?               @map("employee_code") @db.VarChar(40)
+  phone             String?               @db.VarChar(40)
+  licenseNumber     String?               @map("license_number") @db.VarChar(80)
+  emergencyContact  String?               @map("emergency_contact") @db.VarChar(160)
+  status            RiderAccountStatus    @default(ACTIVE)
+  statusReason      String?               @map("status_reason") @db.Text
+  assignedVehicleId String?               @map("assigned_vehicle_id")
+  trackingState     LocationTrackingState @default(STOPPED) @map("tracking_state")
+  lastKnownLat      Float?                @map("last_known_lat")
+  lastKnownLng      Float?                @map("last_known_lng")
+  lastLocationAt    DateTime?             @map("last_location_at")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedVehicle   Vehicle?              @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  shipments         Shipment[]
+  locationUpdates   RiderLocation[]
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, status])
+  @@index([userId])
+  @@map("rider_profiles")
+}
+
+model Shipment {
+  id                   String                  @id @default(cuid())
+  organizationId       String                  @map("organization_id")
+  referenceNumber      String                  @map("reference_number") @db.VarChar(60)
+  assignedRiderId      String?                 @map("assigned_rider_id")
+  assignedVehicleId    String?                 @map("assigned_vehicle_id")
+  createdById          String?                 @map("created_by_id")
+  status               ShipmentStatus          @default(ASSIGNED)
+  priority             ShipmentPriority        @default(NORMAL)
+  customerName         String                  @map("customer_name") @db.VarChar(120)
+  customerPhone        String?                 @map("customer_phone") @db.VarChar(40)
+  customerEmail        String?                 @map("customer_email") @db.VarChar(320)
+  pickupAddress        String                  @map("pickup_address") @db.VarChar(320)
+  pickupLat            Float?                  @map("pickup_lat")
+  pickupLng            Float?                  @map("pickup_lng")
+  pickupContactName    String?                 @map("pickup_contact_name") @db.VarChar(120)
+  pickupContactPhone   String?                 @map("pickup_contact_phone") @db.VarChar(40)
+  deliveryAddress      String                  @map("delivery_address") @db.VarChar(320)
+  deliveryLat          Float?                  @map("delivery_lat")
+  deliveryLng          Float?                  @map("delivery_lng")
+  deliveryContactName  String?                 @map("delivery_contact_name") @db.VarChar(120)
+  deliveryContactPhone String?                 @map("delivery_contact_phone") @db.VarChar(40)
+  packageDescription   String                  @map("package_description") @db.VarChar(320)
+  packageQuantity      Int                     @default(1) @map("package_quantity")
+  collectedQuantity    Int?                    @map("collected_quantity")
+  specialInstructions  String?                 @map("special_instructions") @db.Text
+  expectedPickupAt     DateTime?               @map("expected_pickup_at")
+  expectedDeliveryAt   DateTime?               @map("expected_delivery_at")
+  acceptedAt           DateTime?               @map("accepted_at")
+  arrivedAtPickupAt    DateTime?               @map("arrived_at_pickup_at")
+  pickedUpAt           DateTime?               @map("picked_up_at")
+  inTransitAt          DateTime?               @map("in_transit_at")
+  arrivedAtDeliveryAt  DateTime?               @map("arrived_at_delivery_at")
+  deliveredAt          DateTime?               @map("delivered_at")
+  recipientName        String?                 @map("recipient_name") @db.VarChar(120)
+  failureReason        String?                 @map("failure_reason") @db.Text
+  distanceMeters       Int?                    @map("distance_meters")
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedRider        RiderProfile?           @relation(fields: [assignedRiderId], references: [id], onDelete: SetNull)
+  assignedVehicle      Vehicle?                @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  createdBy            User?                   @relation("ShipmentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  statusHistory        DeliveryStatusHistory[]
+  evidence             DeliveryEvidence[]
+  incidents            DeliveryIncident[]
+  locationUpdates      RiderLocation[]
+  notifications        RiderNotification[]
+  messages             DispatchMessage[]
+
+  @@unique([organizationId, referenceNumber])
+  @@index([organizationId, status])
+  @@index([assignedRiderId, status])
+  @@index([organizationId, createdAt])
+  @@map("shipments")
+}
+
+model DeliveryStatusHistory {
+  id             String          @id @default(cuid())
+  shipmentId     String          @map("shipment_id")
+  organizationId String          @map("organization_id")
+  actorUserId    String?         @map("actor_user_id")
+  previousStatus ShipmentStatus? @map("previous_status")
+  newStatus      ShipmentStatus  @map("new_status")
+  notes          String?         @db.Text
+  latitude       Float?
+  longitude      Float?
+  createdAt      DateTime        @default(now()) @map("created_at")
+  shipment       Shipment        @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorUser      User?           @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("delivery_status_history")
+}
+
+model DeliveryEvidence {
+  id             String       @id @default(cuid())
+  shipmentId     String       @map("shipment_id")
+  organizationId String       @map("organization_id")
+  uploadedById   String?      @map("uploaded_by_id")
+  evidenceType   EvidenceType @map("evidence_type")
+  fileName       String       @map("file_name") @db.VarChar(200)
+  mimeType       String       @map("mime_type") @db.VarChar(80)
+  byteSize       Int          @map("byte_size")
+  fileData       Bytes        @map("file_data")
+  notes          String?      @db.Text
+  latitude       Float?
+  longitude      Float?
+  createdAt      DateTime     @default(now()) @map("created_at")
+  shipment       Shipment     @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedBy     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([shipmentId, evidenceType])
+  @@index([organizationId, createdAt])
+  @@map("delivery_evidence")
+}
+
+model DeliveryIncident {
+  id              String           @id @default(cuid())
+  shipmentId      String           @map("shipment_id")
+  organizationId  String           @map("organization_id")
+  reportedById    String?          @map("reported_by_id")
+  category        IncidentCategory
+  status          IncidentStatus   @default(OPEN)
+  reason          String           @db.Text
+  notes           String?          @db.Text
+  resolutionNotes String?          @map("resolution_notes") @db.Text
+  resolvedById    String?          @map("resolved_by_id")
+  resolvedAt      DateTime?        @map("resolved_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  shipment        Shipment         @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reportedBy      User?            @relation("IncidentReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+  resolvedBy      User?            @relation("IncidentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([shipmentId, createdAt])
+  @@map("delivery_incidents")
+}
+
+model RiderLocation {
+  id             String                @id @default(cuid())
+  organizationId String                @map("organization_id")
+  riderProfileId String                @map("rider_profile_id")
+  shipmentId     String?               @map("shipment_id")
+  state          LocationTrackingState @default(ACTIVE)
+  latitude       Float
+  longitude      Float
+  accuracyMeters Float?                @map("accuracy_meters")
+  speedMps       Float?                @map("speed_mps")
+  headingDeg     Float?                @map("heading_deg")
+  recordedAt     DateTime              @default(now()) @map("recorded_at")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  riderProfile   RiderProfile          @relation(fields: [riderProfileId], references: [id], onDelete: Cascade)
+  shipment       Shipment?             @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  @@index([riderProfileId, recordedAt])
+  @@index([organizationId, recordedAt])
+  @@index([shipmentId, recordedAt])
+  @@map("rider_locations")
+}
+
+model RiderNotification {
+  id             String                @id @default(cuid())
+  organizationId String                @map("organization_id")
+  userId         String                @map("user_id")
+  shipmentId     String?               @map("shipment_id")
+  type           RiderNotificationType
+  title          String                @db.VarChar(160)
+  message        String                @db.Text
+  isRead         Boolean               @default(false) @map("is_read")
+  readAt         DateTime?             @map("read_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shipment       Shipment?             @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("rider_notifications")
+}
+
+model DispatchMessage {
+  id              String       @id @default(cuid())
+  organizationId  String       @map("organization_id")
+  shipmentId      String?      @map("shipment_id")
+  senderUserId    String       @map("sender_user_id")
+  recipientUserId String?      @map("recipient_user_id")
+  body            String       @db.Text
+  isUrgent        Boolean      @default(false) @map("is_urgent")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shipment        Shipment?    @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+  sender          User         @relation("DispatchMessageSender", fields: [senderUserId], references: [id], onDelete: Cascade)
+  recipient       User?        @relation("DispatchMessageRecipient", fields: [recipientUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([shipmentId, createdAt])
+  @@map("dispatch_messages")
 }

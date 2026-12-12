@@ -13,6 +13,7 @@ const initialState = {};
 const roleOptions = [
   { value: "ADMIN", label: "Admin" },
   { value: "DISPATCHER", label: "Dispatcher" },
+  { value: "RIDER", label: "Rider" },
   { value: "DRIVER", label: "Driver" },
   { value: "VIEWER", label: "Viewer" },
 ];

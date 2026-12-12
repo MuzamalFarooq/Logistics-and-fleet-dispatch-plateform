@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isRiderRole } from "@/lib/permissions.mjs";
 import { prisma } from "@/lib/prisma";
 import { isPlatformAdminRole } from "@/lib/super-admin-policy.mjs";
 
@@ -17,8 +18,7 @@ export async function GET(request) {
       platformRole: true,
       emailVerified: true,
       memberships: {
-        take: 1,
-        select: { organizationId: true },
+        select: { organizationId: true, role: true },
       },
     },
   });
@@ -32,7 +32,12 @@ export async function GET(request) {
   }
 
   if (user.memberships.length > 0) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const onlyRider = user.memberships.every((membership) =>
+      isRiderRole(membership.role),
+    );
+    return NextResponse.redirect(
+      new URL(onlyRider ? "/rider/dashboard" : "/dashboard", request.url),
+    );
   }
 
   return NextResponse.redirect(new URL("/onboarding", request.url));

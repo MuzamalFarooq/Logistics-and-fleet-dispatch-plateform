@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 
 const workspaceNavItems = [
   { href: "/dashboard", label: "Overview" },
+  { href: "/dispatch", label: "Dispatch" },
   { href: "/team", label: "Team" },
 ];
 

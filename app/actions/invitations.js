@@ -3,7 +3,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { sendOrganizationInvitation } from "@/lib/email";
-import { canAccessOrganization } from "@/lib/permissions.mjs";
+import { canAccessOrganization, isRiderRole } from "@/lib/permissions.mjs";
 import {
   createInvitationToken,
   hashInvitationToken,
@@ -302,6 +302,23 @@ export async function acceptInvitationAction(_previousState, formData) {
       ],
       skipDuplicates: true,
     });
+
+    if (isRiderRole(invitation.role)) {
+      await transaction.riderProfile.upsert({
+        where: {
+          organizationId_userId: {
+            organizationId: invitation.organizationId,
+            userId: session.user.id,
+          },
+        },
+        create: {
+          organizationId: invitation.organizationId,
+          userId: session.user.id,
+          status: "ACTIVE",
+        },
+        update: {},
+      });
+    }
 
     await transaction.auditLog.create({
       data: {

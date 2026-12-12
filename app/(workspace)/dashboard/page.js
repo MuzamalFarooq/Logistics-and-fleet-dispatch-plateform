@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { WorkspacePicker } from "@/components/workspace/WorkspacePicker";
 import { authOptions } from "@/lib/auth";
+import { canAccessOrganization, isRiderRole } from "@/lib/permissions.mjs";
 import { prisma } from "@/lib/prisma";
 import { isPlatformAdminRole } from "@/lib/super-admin-policy.mjs";
 import { getOrganizationMembership, getUserMemberships } from "@/lib/workspace";
@@ -96,6 +97,10 @@ async function DashboardContent({ searchParams }) {
     notFound();
   }
 
+  if (isRiderRole(membership.role)) {
+    redirect(`/rider/dashboard?organizationId=${encodeURIComponent(organizationId)}`);
+  }
+
   if (membership.organization.status !== "ACTIVE") {
     const statusLabels = {
       PENDING: "Pending platform approval",
@@ -145,9 +150,19 @@ async function DashboardContent({ searchParams }) {
             responsibilities.
           </p>
         </div>
-        <Button href={`/team?organizationId=${encodeURIComponent(organizationId)}`}>
-          Manage team
-        </Button>
+        <div className="admin-inline-actions">
+          {canAccessOrganization(membership, organizationId, "dispatch:read") ? (
+            <Button href={`/dispatch?organizationId=${encodeURIComponent(organizationId)}`}>
+              Open dispatch console
+            </Button>
+          ) : null}
+          <Button
+            href={`/team?organizationId=${encodeURIComponent(organizationId)}`}
+            variant="secondary"
+          >
+            Manage team
+          </Button>
+        </div>
       </Card>
       <dl className="workspace-facts">
         <div>

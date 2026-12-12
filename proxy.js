@@ -4,7 +4,11 @@ import { isPlatformAdminRole } from "@/lib/super-admin-policy.mjs";
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
-  const isApiRoute = pathname.startsWith("/api/super-admin");
+  const isApiRoute = pathname.startsWith("/api/");
+  const isSuperAdminRoute =
+    pathname.startsWith("/super-admin") || pathname.startsWith("/api/super-admin");
+  const isRiderRoute =
+    pathname.startsWith("/rider") || pathname.startsWith("/api/rider");
 
   const token = await getToken({
     req: request,
@@ -38,7 +42,7 @@ export async function proxy(request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (!isPlatformAdminRole(token.platformRole)) {
+  if (isSuperAdminRoute && !isPlatformAdminRole(token.platformRole)) {
     if (isApiRoute) {
       return NextResponse.json(
         { error: "Super Admin access is required." },
@@ -46,13 +50,31 @@ export async function proxy(request) {
       );
     }
 
-    // Server-side SuperAdminGuard performs full database verification and renders access denied.
     return NextResponse.next();
+  }
+
+  if (isRiderRoute && isPlatformAdminRole(token.platformRole)) {
+    if (isApiRoute) {
+      return NextResponse.json(
+        { error: "Super Admin accounts cannot access Rider portal APIs." },
+        { status: 403 },
+      );
+    }
+
+    return NextResponse.redirect(new URL("/super-admin", request.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/login", "/super-admin/:path*", "/api/super-admin/:path*"],
+  matcher: [
+    "/login",
+    "/super-admin/:path*",
+    "/api/super-admin/:path*",
+    "/rider/:path*",
+    "/api/rider/:path*",
+    "/dispatch/:path*",
+    "/api/workspace/:path*",
+  ],
 };
