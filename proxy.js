@@ -12,6 +12,19 @@ export async function proxy(request) {
     secureCookie: process.env.NODE_ENV === "production",
   });
 
+  if (pathname === "/login") {
+    if (
+      token?.sub &&
+      !token.invalid &&
+      isPlatformAdminRole(token.platformRole) &&
+      !request.nextUrl.searchParams.has("error")
+    ) {
+      return NextResponse.redirect(new URL("/super-admin", request.url));
+    }
+
+    return NextResponse.next();
+  }
+
   if (!token?.sub || token.invalid) {
     if (isApiRoute) {
       return NextResponse.json(
@@ -41,5 +54,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/super-admin/:path*", "/api/super-admin/:path*"],
+  matcher: ["/login", "/super-admin/:path*", "/api/super-admin/:path*"],
 };

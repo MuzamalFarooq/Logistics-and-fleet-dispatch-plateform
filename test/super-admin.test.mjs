@@ -256,8 +256,44 @@ test("Super Admin callback URLs allow admin console routes and reject external U
     getSafeCallbackUrl("/super-admin/organizations"),
     "/super-admin/organizations",
   );
+  assert.equal(getSafeCallbackUrl("/api/auth/post-login"), "/api/auth/post-login");
+  assert.equal(getSafeCallbackUrl("/onboarding"), "/onboarding");
   assert.equal(getSafeCallbackUrl("https://evil.example/super-admin"), "/dashboard");
   assert.equal(getSafeCallbackUrl("//evil.example"), "/dashboard");
+});
+
+test("provisioning uses $executeRaw for PostgreSQL advisory lock when available", async () => {
+  const mockPrisma = createMockPrisma();
+  let executeRawCalled = false;
+  let queryRawCalled = false;
+
+  const originalTransaction = mockPrisma.$transaction.bind(mockPrisma);
+  mockPrisma.$transaction = async (callback) =>
+    originalTransaction((tx) =>
+      callback({
+        ...tx,
+        async $executeRaw() {
+          executeRawCalled = true;
+          return 0;
+        },
+        async $queryRaw() {
+          queryRawCalled = true;
+          throw new Error("Should not call $queryRaw when $executeRaw exists");
+        },
+      }),
+    );
+
+  const result = await provisionSuperAdmin({
+    prisma: mockPrisma,
+    env: {
+      SUPER_ADMIN_EMAIL: "locktest@cargonex.test",
+      SUPER_ADMIN_PASSWORD: "Strong-Unique-Password-2026!",
+    },
+  });
+
+  assert.equal(result.action, "created");
+  assert.equal(executeRawCalled, true);
+  assert.equal(queryRawCalled, false);
 });
 
 test("Super Admin validation schemas reject invalid pricing, slugs, and URLs", () => {

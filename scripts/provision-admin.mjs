@@ -22,7 +22,9 @@ const confirmPromote = process.argv.includes("--confirm-promote");
 let prisma;
 
 try {
-  prisma = createPrismaClient();
+  prisma = createPrismaClient({
+    connectionString: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL,
+  });
   const result = await provisionSuperAdmin({
     prisma,
     env: process.env,

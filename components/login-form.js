@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/shared/Button";
 import { FormMessage } from "@/components/ui/FormMessage";
 import { Input, PasswordInput } from "@/components/ui/Input";
+import { getSafeCallbackUrl } from "@/lib/auth-redirects.mjs";
 import { loginSchema } from "@/lib/auth-validation.mjs";
 
 export function LoginForm({ callbackUrl, notice }) {
@@ -45,7 +46,7 @@ export function LoginForm({ callbackUrl, notice }) {
         return;
       }
 
-      window.location.assign(result.url);
+      window.location.assign(getSafeCallbackUrl(callbackUrl));
     } catch {
       setStatus({
         kind: "error",

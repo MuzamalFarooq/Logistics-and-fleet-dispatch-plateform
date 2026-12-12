@@ -11,7 +11,7 @@ async function bootstrapPlatformAdmin() {
 
   await prisma.$transaction(
     async (transaction) => {
-      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(73142061)`;
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(73142061)`;
 
       const existingAdmin = await transaction.user.findFirst({
         where: { platformRole: "PLATFORM_ADMIN" },
